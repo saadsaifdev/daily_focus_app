@@ -22,3 +22,5 @@ const kOnSurfaceVariant = Color(0xFFC7C4D7);
 
 const double kDefaultPadding = 20.0;
 const double kCardBorderRadius = 16.0;
+
+const kTaskBox = "Task_box";

@@ -1,10 +1,28 @@
-class TaskModel {
+import 'package:hive/hive.dart';
+
+part 'task_model.g.dart';
+
+@HiveType(typeId: 0)
+class TaskModel extends HiveObject {
+  @HiveField(0)
   final String id;
-  final String title;
-  final String subtitle;
-  final String priority; // 'HIGH', 'MEDIUM', 'LOW'
-  final String category; // 'Work', 'Personal', 'Design', etc.
-  final String time;
+
+  @HiveField(1)
+  String title;
+
+  @HiveField(2)
+  String subtitle;
+
+  @HiveField(3)
+  String priority; // 'HIGH', 'MEDIUM', 'LOW'
+
+  @HiveField(4)
+  String category; // 'Work', 'Personal', 'Design', etc.
+
+  @HiveField(5)
+  String time;
+
+  @HiveField(6)
   bool isCompleted;
 
   TaskModel({
