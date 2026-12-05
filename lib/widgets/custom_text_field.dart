@@ -7,9 +7,9 @@ class CustomTextField extends StatelessWidget {
     required this.hintText,
     this.maxLines = 1,
     this.controller,
-    this.onSaved, 
+    this.onSaved,
     this.validator,
-   });
+  });
   final TextEditingController? controller;
   final String hintText;
   final int maxLines;
@@ -30,11 +30,13 @@ class CustomTextField extends StatelessWidget {
         border: buildBorder(),
         enabledBorder: buildBorder(),
         focusedBorder: buildBorder(kMediumPriorityText),
+        errorBorder: buildBorder(Colors.red),
+        focusedErrorBorder: buildBorder(Colors.red),
       ),
     );
   }
 
-  OutlineInputBorder buildBorder([color]) {
+  OutlineInputBorder buildBorder([Color? color]) {
     return OutlineInputBorder(
       borderRadius: BorderRadius.circular(15),
       borderSide: BorderSide(color: color ?? Colors.white),

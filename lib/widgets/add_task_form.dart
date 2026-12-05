@@ -262,8 +262,6 @@ class _AddTaskFormState extends State<AddTaskForm> {
                   category: selectedCategory,
                   time: TimeOfDay.now().format(context),
                 );
-
-                // مؤقتاً لحد ما نربط AddTaskCubit بالخطوة الجاية
                 Navigator.pop(context, newTask);
               } else {
                 setState(() {
