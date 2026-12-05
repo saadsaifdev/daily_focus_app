@@ -17,22 +17,25 @@ class AddTaskBottomSheet extends StatelessWidget {
           top: 12,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
-        child: BlocConsumer<AddTaskCubit, AddTaskState>(
-          listener: (context, state) {
-            if (state is AddTaskFailure) {
-              debugPrint('Failed to add task: ${state.errMessage}');
-            }
-            if (state is AddTaskSuccess &&
-                ModalRoute.of(context)?.isCurrent == true) {
-              Navigator.pop(context, state.task);
-            }
-          },
-          builder: (context, state) {
-            return ModalProgressHUD(
-              inAsyncCall: state is AddTaskLoading,
-              child: const SingleChildScrollView(child: AddTaskForm()),
-            );
-          },
+        child: BlocProvider(
+          create: (context) => AddTaskCubit(),
+          child: BlocConsumer<AddTaskCubit, AddTaskState>(
+            listener: (context, state) {
+              if (state is AddTaskFailure) {
+                debugPrint('Failed to add task: ${state.errMessage}');
+              }
+              if (state is AddTaskSuccess &&
+                  ModalRoute.of(context)?.isCurrent == true) {
+                Navigator.pop(context, state.task);
+              }
+            },
+            builder: (context, state) {
+              return ModalProgressHUD(
+                inAsyncCall: state is AddTaskLoading,
+                child: const SingleChildScrollView(child: AddTaskForm()),
+              );
+            },
+          ),
         ),
       ),
     );
