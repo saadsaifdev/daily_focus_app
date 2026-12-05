@@ -7,7 +7,11 @@ final class AddTaskInitial extends AddTaskState {}
 
 final class AddTaskLoading extends AddTaskState {}
 
-final class AddTaskSuccess extends AddTaskState {}
+final class AddTaskSuccess extends AddTaskState {
+  final TaskModel task;
+
+  AddTaskSuccess(this.task);
+}
 
 final class AddTaskFailure extends AddTaskState {
   final String errMessage;

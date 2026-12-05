@@ -10,13 +10,15 @@ class AddTaskCubit extends Cubit<AddTaskState> {
   AddTaskCubit() : super(AddTaskInitial());
 
   Future<void> addTask(TaskModel task) async {
+    if (state is AddTaskLoading) return;
+
     emit(AddTaskLoading());
     try {
       var tasksBox = Hive.box<TaskModel>(kTaskBox);
       await tasksBox.add(task);
-      emit(AddTaskSuccess());
+      if (!isClosed) emit(AddTaskSuccess(task));
     } catch (e) {
-      emit(AddTaskFailure(e.toString()));
+      if (!isClosed) emit(AddTaskFailure(e.toString()));
     }
   }
 }

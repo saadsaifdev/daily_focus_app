@@ -1,10 +1,12 @@
 import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/cubits/add_task_cubit/add_task_cubit.dart';
 import 'package:daily_focus_app/model/task_model.dart';
 import 'package:daily_focus_app/widgets/category_cards.dart';
 import 'package:daily_focus_app/widgets/custom_text_field.dart';
 import 'package:daily_focus_app/widgets/primary_button.dart';
 import 'package:daily_focus_app/widgets/priority_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddTaskForm extends StatefulWidget {
   const AddTaskForm({super.key});
@@ -262,7 +264,7 @@ class _AddTaskFormState extends State<AddTaskForm> {
                   category: selectedCategory,
                   time: TimeOfDay.now().format(context),
                 );
-                Navigator.pop(context, newTask);
+                context.read<AddTaskCubit>().addTask(newTask);
               } else {
                 setState(() {
                   autovalidateMode = AutovalidateMode.always;

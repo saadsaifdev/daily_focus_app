@@ -21,11 +21,7 @@ class DailyFocusApp extends StatelessWidget {
   @override
   Widget build(BuildContext context) {
     return MultiBlocProvider(
-      providers: [
-        BlocProvider(
-          create: (context) => AddTaskCubit(),
-        ),
-      ],
+      providers: [BlocProvider(create: (context) => AddTaskCubit())],
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
         theme: ThemeData.dark().copyWith(

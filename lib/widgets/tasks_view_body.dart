@@ -20,14 +20,14 @@ class _TasksViewBodyState extends State<TasksViewBody> {
   List<TaskModel> myTasks = [];
 
   void _openAddTaskSheet() async {
-    final result = await showModalBottomSheet(
+    final result = await showModalBottomSheet<TaskModel>(
       context: context,
       isScrollControlled: true,
       backgroundColor: Colors.transparent,
       builder: (context) => const AddTaskBottomSheet(),
     );
 
-    if (result != null && result is TaskModel) {
+    if (mounted && result != null) {
       setState(() {
         myTasks.add(result);
       });
