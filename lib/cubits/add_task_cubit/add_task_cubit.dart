@@ -1,0 +1,22 @@
+import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/model/task_model.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:hive_flutter/hive_flutter.dart';
+
+part 'add_task_state.dart';
+
+class AddTaskCubit extends Cubit<AddTaskState> {
+  AddTaskCubit() : super(AddTaskInitial());
+
+  Future<void> addTask(TaskModel task) async {
+    emit(AddTaskLoading());
+    try {
+      var tasksBox = Hive.box<TaskModel>(kTaskBox);
+      await tasksBox.add(task);
+      emit(AddTaskSuccess());
+    } catch (e) {
+      emit(AddTaskFailure(e.toString()));
+    }
+  }
+}
