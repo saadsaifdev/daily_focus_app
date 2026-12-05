@@ -1,0 +1,279 @@
+import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/model/task_model.dart';
+import 'package:daily_focus_app/widgets/category_cards.dart';
+import 'package:daily_focus_app/widgets/custom_text_field.dart';
+import 'package:daily_focus_app/widgets/primary_button.dart';
+import 'package:daily_focus_app/widgets/priority_card.dart';
+import 'package:flutter/material.dart';
+
+class AddTaskForm extends StatefulWidget {
+  const AddTaskForm({super.key});
+
+  @override
+  State<AddTaskForm> createState() => _AddTaskFormState();
+}
+
+class _AddTaskFormState extends State<AddTaskForm> {
+  final TextEditingController titleController = TextEditingController();
+  final TextEditingController subtitleController = TextEditingController();
+
+  String selectedPriority = 'MEDIUM';
+  String selectedCategory = 'WORK';
+
+  final GlobalKey<FormState> formKey = GlobalKey();
+  AutovalidateMode autovalidateMode = AutovalidateMode.disabled;
+
+  @override
+  void dispose() {
+    titleController.dispose();
+    subtitleController.dispose();
+    super.dispose();
+  }
+
+  @override
+  Widget build(BuildContext context) {
+    return Form(
+      key: formKey,
+      autovalidateMode: autovalidateMode,
+      child: Column(
+        mainAxisSize: MainAxisSize.min,
+        children: [
+          Center(
+            child: Container(
+              width: 40,
+              height: 4,
+              decoration: BoxDecoration(
+                color: Colors.white.withValues(alpha: 0.2),
+                borderRadius: BorderRadius.circular(2),
+              ),
+            ),
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              Container(
+                width: 8,
+                height: 8,
+                decoration: const BoxDecoration(
+                  color: kPrimaryContainer,
+                  shape: BoxShape.circle,
+                ),
+              ),
+              const SizedBox(width: 8),
+              const Text(
+                "New Focus Task",
+                style: TextStyle(
+                  color: Colors.white,
+                  fontSize: 18,
+                  fontWeight: FontWeight.bold,
+                ),
+              ),
+              const Spacer(),
+              Container(
+                decoration: BoxDecoration(
+                  color: Colors.white.withValues(alpha: 0.08),
+                  shape: BoxShape.circle,
+                ),
+                child: IconButton(
+                  onPressed: () {
+                    Navigator.pop(context);
+                  },
+                  icon: const Icon(
+                    Icons.close,
+                    color: kOnSurfaceVariant,
+                    size: 18,
+                  ),
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 25),
+          CustomTextField(
+            controller: titleController,
+            hintText: "Task Title",
+            validator: (value) {
+              if (value?.trim().isEmpty ?? true) {
+                return 'Task title is required';
+              }
+              return null;
+            },
+          ),
+          const SizedBox(height: 16),
+          CustomTextField(
+            controller: subtitleController,
+            hintText: "Task Subtitle / Details",
+            maxLines: 3,
+          ),
+          const SizedBox(height: 25),
+          Row(
+            children: [
+              const Text(
+                "PRIORITY",
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                "Required",
+                style: TextStyle(
+                  color: kPrimaryContainer,
+                  fontSize: 12,
+                  fontWeight: FontWeight.w600,
+                ),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          Row(
+            children: [
+              PriorityCard(
+                label: "HIGH",
+                dotColor: const Color(0xFFFFB4AB),
+                selectedColor: const Color(0xFF93000A),
+                isSelected: selectedPriority == 'HIGH',
+                onTap: () {
+                  setState(() {
+                    selectedPriority = 'HIGH';
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              PriorityCard(
+                label: "MEDIUM",
+                dotColor: const Color(0xFF4EDEA3),
+                selectedColor: const Color(0xFF00A572),
+                isSelected: selectedPriority == 'MEDIUM',
+                onTap: () {
+                  setState(() {
+                    selectedPriority = 'MEDIUM';
+                  });
+                },
+              ),
+              const SizedBox(width: 8),
+              PriorityCard(
+                label: "LOW",
+                dotColor: Colors.grey,
+                selectedColor: Colors.white.withValues(alpha: 0.15),
+                isSelected: selectedPriority == 'LOW',
+                onTap: () {
+                  setState(() {
+                    selectedPriority = 'LOW';
+                  });
+                },
+              ),
+            ],
+          ),
+          const SizedBox(height: 16),
+          Row(
+            children: [
+              const Text(
+                "CATEGORY",
+                style: TextStyle(
+                  color: Colors.grey,
+                  fontSize: 12,
+                  fontWeight: FontWeight.bold,
+                  letterSpacing: 1.1,
+                ),
+              ),
+              const Spacer(),
+              Text(
+                "Single choice",
+                style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
+              ),
+            ],
+          ),
+          const SizedBox(height: 12),
+          SingleChildScrollView(
+            scrollDirection: Axis.horizontal,
+            child: Row(
+              children: [
+                CategoryCard(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = 'WORK';
+                    });
+                  },
+                  label: "Work",
+                  icon: Icons.computer,
+                  isSelected: selectedCategory == 'WORK',
+                ),
+                const SizedBox(width: 8),
+                CategoryCard(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = 'PERSONAL';
+                    });
+                  },
+                  label: "Personal",
+                  icon: Icons.person_outline,
+                  isSelected: selectedCategory == 'PERSONAL',
+                ),
+                const SizedBox(width: 8),
+                CategoryCard(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = 'DESIGN';
+                    });
+                  },
+                  label: "Design",
+                  icon: Icons.palette_outlined,
+                  isSelected: selectedCategory == 'DESIGN',
+                ),
+                const SizedBox(width: 8),
+                CategoryCard(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = 'HEALTH';
+                    });
+                  },
+                  label: "Health",
+                  icon: Icons.favorite_border,
+                  isSelected: selectedCategory == 'HEALTH',
+                ),
+                const SizedBox(width: 8),
+                CategoryCard(
+                  onTap: () {
+                    setState(() {
+                      selectedCategory = 'READING';
+                    });
+                  },
+                  label: "Reading",
+                  icon: Icons.menu_book_outlined,
+                  isSelected: selectedCategory == 'READING',
+                ),
+              ],
+            ),
+          ),
+          const SizedBox(height: 30),
+          PrimaryButton(
+            title: "Task Scheduled",
+            icon: Icons.arrow_forward,
+            onTap: () {
+              if (formKey.currentState!.validate()) {
+                TaskModel newTask = TaskModel(
+                  id: DateTime.now().millisecondsSinceEpoch.toString(),
+                  title: titleController.text.trim(),
+                  subtitle: subtitleController.text.trim(),
+                  priority: selectedPriority,
+                  category: selectedCategory,
+                  time: TimeOfDay.now().format(context),
+                );
+
+                // مؤقتاً لحد ما نربط AddTaskCubit بالخطوة الجاية
+                Navigator.pop(context, newTask);
+              } else {
+                setState(() {
+                  autovalidateMode = AutovalidateMode.always;
+                });
+              }
+            },
+          ),
+        ],
+      ),
+    );
+  }
+}

@@ -7,14 +7,20 @@ class CustomTextField extends StatelessWidget {
     required this.hintText,
     this.maxLines = 1,
     this.controller,
-  });
+    this.onSaved, 
+    this.validator,
+   });
   final TextEditingController? controller;
   final String hintText;
   final int maxLines;
+  final void Function(String?)? onSaved;
+  final String? Function(String?)? validator;
 
   @override
   Widget build(BuildContext context) {
-    return TextField(
+    return TextFormField(
+      onSaved: onSaved,
+      validator: validator,
       controller: controller,
       cursorColor: kMediumPriorityText,
       maxLines: maxLines,
