@@ -1,4 +1,5 @@
 import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/model/task_model.dart';
 import 'package:daily_focus_app/simple_bloc_observer.dart';
 import 'package:daily_focus_app/views/tasks_view.dart';
@@ -22,12 +23,15 @@ class DailyFocusApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      debugShowCheckedModeBanner: false,
-      theme: ThemeData.dark().copyWith(
-        scaffoldBackgroundColor: kBackgroundColor,
-      ),
-      home: const TasksView(),
-    );
+    return BlocProvider(
+  create: (context) => TasksCubit(),
+  child: MaterialApp(
+    debugShowCheckedModeBanner: false,
+    theme: ThemeData.dark().copyWith(
+      scaffoldBackgroundColor: kBackgroundColor,
+    ),
+    home: const TasksView(),
+  ),
+);
   }
 }

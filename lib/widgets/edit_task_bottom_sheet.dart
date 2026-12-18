@@ -77,7 +77,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(
+                  const Text(               
                     "Edit Focus Task",
                     style: TextStyle(
                       color: Colors.white,
@@ -101,7 +101,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     ),
                   ),
                 ],
-              ),
+              ),  
               const SizedBox(height: 25),
 
               CustomTextField(
@@ -209,7 +209,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                       label: "Work",
                       icon: Icons.computer,
                       isSelected: selectedCategory == 'WORK',
-                    ),
+                    ),  
                     const SizedBox(width: 8),
                     CategoryCard(
                       onTap: () =>
