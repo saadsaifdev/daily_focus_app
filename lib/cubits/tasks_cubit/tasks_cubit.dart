@@ -1,8 +1,8 @@
-import 'package:bloc/bloc.dart';
 import 'package:daily_focus_app/constants.dart';
 import 'package:daily_focus_app/model/task_model.dart';
+import 'package:flutter/foundation.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:hive/hive.dart';
-import 'package:meta/meta.dart';
 
 part 'tasks_state.dart';
 

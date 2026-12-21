@@ -1,4 +1,5 @@
 import 'package:daily_focus_app/cubits/add_task_cubit/add_task_cubit.dart';
+import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/widgets/add_task_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -18,7 +19,14 @@ class AddTaskBottomSheet extends StatelessWidget {
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
         child: BlocProvider(
-          create: (context) => AddTaskCubit(),
+          create: (context) {
+            final tasksCubit = context.read<TasksCubit>();
+            return AddTaskCubit(
+              onTaskAdded: () {
+                if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
+              },
+            );
+          },
           child: BlocListener<AddTaskCubit, AddTaskState>(
             listener: (context, state) {
               if (state is AddTaskFailure) {
@@ -29,9 +37,7 @@ class AddTaskBottomSheet extends StatelessWidget {
                 Navigator.pop(context, state.task);
               }
             },
-            child: const SingleChildScrollView(
-              child: AddTaskForm(),
-            ),
+            child: const SingleChildScrollView(child: AddTaskForm()),
           ),
         ),
       ),

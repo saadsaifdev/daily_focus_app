@@ -2,9 +2,11 @@ import 'dart:io';
 
 import 'package:daily_focus_app/constants.dart';
 import 'package:daily_focus_app/cubits/add_task_cubit/add_task_cubit.dart';
+import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/main.dart';
 import 'package:daily_focus_app/model/task_model.dart';
 import 'package:daily_focus_app/widgets/add_task_form.dart';
+import 'package:daily_focus_app/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -20,7 +22,9 @@ void main() {
       await hiveDirectory.delete(recursive: true);
     });
     Hive.init(hiveDirectory.path);
-    Hive.registerAdapter(TaskModelAdapter());
+    if (!Hive.isAdapterRegistered(0)) {
+      Hive.registerAdapter(TaskModelAdapter());
+    }
     box = await Hive.openBox<TaskModel>(kTaskBox);
   });
 
@@ -53,5 +57,69 @@ void main() {
     expect(find.byType(AddTaskForm), findsNothing);
     expect(find.text('Review notes'), findsOneWidget);
     expect(box.values.single.title, 'Review notes');
+    expect(
+      box.values.single.time,
+      matches(RegExp(r'^(1[0-2]|[1-9]):[0-5][0-9] (AM|PM)$')),
+    );
+  });
+
+  testWidgets('Editing, toggling and deleting refresh the Hive-backed list', (
+    tester,
+  ) async {
+    await tester.runAsync(
+      () => box.add(
+        TaskModel(
+          id: '1',
+          title: 'Original',
+          subtitle: 'Details',
+          priority: 'MEDIUM',
+          category: 'WORK',
+          time: 'legacy time',
+        ),
+      ),
+    );
+    await tester.pumpWidget(const DailyFocusApp());
+    expect(find.text('legacy time'), findsOneWidget);
+    final cubit = tester.element(find.byType(TaskCard)).read<TasksCubit>();
+
+    await tester.tap(find.text('Original'));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextFormField).first, 'Updated');
+    final update = find.text('Update Task');
+    await tester.ensureVisible(update);
+    await tester.runAsync(() async {
+      final refreshed = cubit.stream.first;
+      await tester.tap(update);
+      await refreshed.timeout(const Duration(seconds: 5));
+    });
+    await tester.pumpAndSettle();
+    expect(find.text('Updated'), findsOneWidget);
+    expect(box.values.single.title, 'Updated');
+    expect(box.values.single.subtitle, 'Details');
+    expect(box.values.single.time, 'legacy time');
+
+    final toggle = find
+        .descendant(
+          of: find.byType(TaskCard),
+          matching: find.byType(GestureDetector),
+        )
+        .first;
+    await tester.runAsync(() async {
+      final refreshed = cubit.stream.first;
+      await tester.tap(toggle);
+      await refreshed.timeout(const Duration(seconds: 5));
+    });
+    await tester.pumpAndSettle();
+    expect(box.values.single.isCompleted, isTrue);
+    expect(find.text('0 PENDING'), findsOneWidget);
+
+    await tester.runAsync(() async {
+      final refreshed = cubit.stream.first;
+      await tester.tap(find.byIcon(Icons.delete_outline));
+      await refreshed.timeout(const Duration(seconds: 5));
+    });
+    await tester.pumpAndSettle();
+    expect(box.isEmpty, isTrue);
+    expect(find.byType(TaskCard), findsNothing);
   });
 }

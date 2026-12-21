@@ -7,6 +7,7 @@ import 'package:daily_focus_app/widgets/primary_button.dart';
 import 'package:daily_focus_app/widgets/priority_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
+import 'package:intl/intl.dart';
 
 class AddTaskForm extends StatefulWidget {
   const AddTaskForm({super.key});
@@ -270,7 +271,10 @@ class _AddTaskFormState extends State<AddTaskForm> {
                         subtitle: subtitleController.text.trim(),
                         priority: selectedPriority,
                         category: selectedCategory,
-                        time: TimeOfDay.now().format(context),
+                        time: DateFormat(
+                          'h:mm a',
+                          'en_US',
+                        ).format(DateTime.now()),
                       );
                       context.read<AddTaskCubit>().addTask(newTask);
                     } else {

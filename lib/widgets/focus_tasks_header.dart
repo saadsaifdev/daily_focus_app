@@ -2,7 +2,9 @@ import 'package:daily_focus_app/constants.dart';
 import 'package:flutter/material.dart';
 
 class FocusTasksHeader extends StatelessWidget {
-  const FocusTasksHeader({super.key});
+  const FocusTasksHeader({super.key, required this.pendingTasks});
+
+  final int pendingTasks;
 
   @override
   Widget build(BuildContext context) {
@@ -23,9 +25,9 @@ class FocusTasksHeader extends StatelessWidget {
             color: kSurfaceHighestColor,
             borderRadius: BorderRadius.circular(12),
           ),
-          child: const Text(
-            "4 PENDING",
-            style: TextStyle(
+          child: Text(
+            "$pendingTasks PENDING",
+            style: const TextStyle(
               color: kPrimaryContainer,
               fontSize: 11,
               fontWeight: FontWeight.bold,

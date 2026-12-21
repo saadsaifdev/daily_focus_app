@@ -7,7 +7,9 @@ import 'package:hive_flutter/hive_flutter.dart';
 part 'add_task_state.dart';
 
 class AddTaskCubit extends Cubit<AddTaskState> {
-  AddTaskCubit() : super(AddTaskInitial());
+  AddTaskCubit({required this.onTaskAdded}) : super(AddTaskInitial());
+
+  final void Function() onTaskAdded;
 
   Future<void> addTask(TaskModel task) async {
     if (state is AddTaskLoading) return;
@@ -16,6 +18,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     try {
       var tasksBox = Hive.box<TaskModel>(kTaskBox);
       await tasksBox.add(task);
+      onTaskAdded();
       if (!isClosed) emit(AddTaskSuccess(task));
     } catch (e) {
       if (!isClosed) emit(AddTaskFailure(e.toString()));

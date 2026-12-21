@@ -1,10 +1,12 @@
 import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/model/task_model.dart';
 import 'package:daily_focus_app/widgets/category_cards.dart';
 import 'package:daily_focus_app/widgets/custom_text_field.dart';
 import 'package:daily_focus_app/widgets/primary_button.dart';
 import 'package:daily_focus_app/widgets/priority_card.dart';
 import 'package:flutter/material.dart';
+import 'package:flutter_bloc/flutter_bloc.dart';
 
 class EditTaskBottomSheet extends StatefulWidget {
   final TaskModel taskToEdit;
@@ -20,6 +22,51 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
   late TextEditingController subtitleController;
   late String selectedPriority;
   late String selectedCategory;
+  bool isSaving = false;
+
+  Future<void> _saveTask() async {
+    if (isSaving) return;
+    final title = titleController.text.trim();
+    if (title.isEmpty) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text('Please enter a task title')),
+      );
+      return;
+    }
+
+    final task = widget.taskToEdit;
+    final oldTitle = task.title;
+    final oldSubtitle = task.subtitle;
+    final oldPriority = task.priority;
+    final oldCategory = task.category;
+    final tasksCubit = context.read<TasksCubit>();
+    setState(() => isSaving = true);
+    task
+      ..title = title
+      ..subtitle = subtitleController.text.trim()
+      ..priority = selectedPriority
+      ..category = selectedCategory;
+    try {
+      await task.save();
+      if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
+      if (mounted && ModalRoute.of(context)?.isCurrent == true) {
+        Navigator.pop(context);
+      }
+    } catch (_) {
+      task
+        ..title = oldTitle
+        ..subtitle = oldSubtitle
+        ..priority = oldPriority
+        ..category = oldCategory;
+      if (mounted) {
+        ScaffoldMessenger.of(
+          context,
+        ).showSnackBar(const SnackBar(content: Text('Could not update task')));
+      }
+    } finally {
+      if (mounted) setState(() => isSaving = false);
+    }
+  }
 
   @override
   void initState() {
@@ -77,7 +124,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     ),
                   ),
                   const SizedBox(width: 8),
-                  const Text(               
+                  const Text(
                     "Edit Focus Task",
                     style: TextStyle(
                       color: Colors.white,
@@ -101,7 +148,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     ),
                   ),
                 ],
-              ),  
+              ),
               const SizedBox(height: 25),
 
               CustomTextField(
@@ -209,7 +256,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                       label: "Work",
                       icon: Icons.computer,
                       isSelected: selectedCategory == 'WORK',
-                    ),  
+                    ),
                     const SizedBox(width: 8),
                     CategoryCard(
                       onTap: () =>
@@ -245,30 +292,10 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
               const SizedBox(height: 30),
 
               PrimaryButton(
+                isLoading: isSaving,
                 title: "Update Task",
                 icon: Icons.check,
-                onTap: () {
-                  if (titleController.text.trim().isEmpty) {
-                    ScaffoldMessenger.of(context).showSnackBar(
-                      const SnackBar(
-                        content: Text('Please enter a task title'),
-                      ),
-                    );
-                    return;
-                  }
-
-                  TaskModel updatedTask = TaskModel(
-                    id: widget.taskToEdit.id,
-                    title: titleController.text.trim(),
-                    subtitle: subtitleController.text.trim(),
-                    priority: selectedPriority,
-                    category: selectedCategory,
-                    time: widget.taskToEdit.time,
-                    isCompleted: widget.taskToEdit.isCompleted,
-                  );
-
-                  Navigator.pop(context, updatedTask);
-                },
+                onTap: _saveTask,
               ),
             ],
           ),
