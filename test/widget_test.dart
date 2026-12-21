@@ -1,12 +1,13 @@
 import 'dart:io';
 
-import 'package:daily_focus_app/constants.dart';
-import 'package:daily_focus_app/cubits/add_task_cubit/add_task_cubit.dart';
-import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
+import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/main.dart';
-import 'package:daily_focus_app/model/task_model.dart';
-import 'package:daily_focus_app/widgets/add_task_form.dart';
-import 'package:daily_focus_app/widgets/task_card.dart';
+import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
+import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_form.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:flutter_test/flutter_test.dart';
@@ -26,6 +27,28 @@ void main() {
       Hive.registerAdapter(TaskModelAdapter());
     }
     box = await Hive.openBox<TaskModel>(kTaskBox);
+  });
+
+  testWidgets('App and repository use the already-open typed task box', (
+    tester,
+  ) async {
+    final repository = TaskRepository();
+    final task = TaskModel(
+      id: 'repository-task',
+      title: 'Repository task',
+      subtitle: '',
+      priority: 'MEDIUM',
+      category: 'WORK',
+      time: '5:20 PM',
+    );
+    await tester.runAsync(() => repository.add(task));
+
+    expect(box.values.single, same(task));
+    expect(repository.getAll().single, same(task));
+
+    await tester.pumpWidget(const DailyFocusApp());
+    expect(find.text('Repository task'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 
   testWidgets('Adding a task saves it to Hive and updates the list', (

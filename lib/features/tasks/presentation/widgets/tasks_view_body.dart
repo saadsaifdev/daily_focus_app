@@ -1,13 +1,13 @@
-import 'package:daily_focus_app/constants.dart';
-import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
-import 'package:daily_focus_app/model/task_model.dart';
-import 'package:daily_focus_app/widgets/add_task_bottom_sheet.dart';
-import 'package:daily_focus_app/widgets/bottom_action_row.dart';
-import 'package:daily_focus_app/widgets/custom_app_bar.dart';
-import 'package:daily_focus_app/widgets/edit_task_bottom_sheet.dart';
-import 'package:daily_focus_app/widgets/focus_tasks_header.dart';
-import 'package:daily_focus_app/widgets/progress_card.dart';
-import 'package:daily_focus_app/widgets/task_card.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
+import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_bottom_sheet.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/bottom_action_row.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_app_bar.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/edit_task_bottom_sheet.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/focus_tasks_header.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/progress_card.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -31,7 +31,7 @@ class _TasksViewBodyState extends State<TasksViewBody> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: kCardBackgroundColor,
       builder: (context) => const AddTaskBottomSheet(),
     );
   }
@@ -40,7 +40,7 @@ class _TasksViewBodyState extends State<TasksViewBody> {
     showModalBottomSheet(
       context: context,
       isScrollControlled: true,
-      backgroundColor: Colors.transparent,
+      backgroundColor: kCardBackgroundColor,
       builder: (context) => EditTaskBottomSheet(taskToEdit: taskToEdit),
     );
   }
@@ -51,12 +51,11 @@ class _TasksViewBodyState extends State<TasksViewBody> {
     final wasCompleted = task.isCompleted;
     try {
       if (delete) {
-        await task.delete();
+        await tasksCubit.deleteTask(task);
       } else {
         task.isCompleted = !wasCompleted;
-        await task.save();
+        await tasksCubit.saveTask(task);
       }
-      if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
     } catch (_) {
       if (!delete) task.isCompleted = wasCompleted;
       if (mounted) {

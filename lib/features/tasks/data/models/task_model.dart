@@ -25,6 +25,12 @@ class TaskModel extends HiveObject {
   @HiveField(6)
   bool isCompleted;
 
+  @HiveField(7)
+  DateTime? dueDate;
+
+  @HiveField(8)
+  DateTime? createdAt;
+
   TaskModel({
     required this.id,
     required this.title,
@@ -33,5 +39,7 @@ class TaskModel extends HiveObject {
     required this.category,
     required this.time,
     this.isCompleted = false,
+    this.dueDate,
+    this.createdAt,
   });
 }

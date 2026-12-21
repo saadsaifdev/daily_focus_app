@@ -1,4 +1,4 @@
-import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:flutter/material.dart';
 
 class CustomSearchIcon extends StatelessWidget {

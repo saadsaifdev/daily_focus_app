@@ -24,13 +24,15 @@ class TaskModelAdapter extends TypeAdapter<TaskModel> {
       category: fields[4] as String,
       time: fields[5] as String,
       isCompleted: fields[6] as bool,
+      dueDate: fields[7] as DateTime?,
+      createdAt: fields[8] as DateTime?,
     );
   }
 
   @override
   void write(BinaryWriter writer, TaskModel obj) {
     writer
-      ..writeByte(7)
+      ..writeByte(9)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -44,7 +46,11 @@ class TaskModelAdapter extends TypeAdapter<TaskModel> {
       ..writeByte(5)
       ..write(obj.time)
       ..writeByte(6)
-      ..write(obj.isCompleted);
+      ..write(obj.isCompleted)
+      ..writeByte(7)
+      ..write(obj.dueDate)
+      ..writeByte(8)
+      ..write(obj.createdAt);
   }
 
   @override

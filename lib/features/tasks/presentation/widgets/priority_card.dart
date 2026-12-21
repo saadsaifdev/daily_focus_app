@@ -1,4 +1,4 @@
-import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:flutter/material.dart';
 
 class PriorityCard extends StatelessWidget {
@@ -19,7 +19,7 @@ class PriorityCard extends StatelessWidget {
   Widget build(BuildContext context) {
     return Expanded(
       child: GestureDetector(
-        onTap: onTap, 
+        onTap: onTap,
         child: Container(
           padding: const EdgeInsets.symmetric(vertical: 12),
           decoration: BoxDecoration(
@@ -33,13 +33,13 @@ class PriorityCard extends StatelessWidget {
                 width: 6,
                 height: 6,
                 decoration: BoxDecoration(
-                  color: dotColor, 
+                  color: dotColor,
                   shape: BoxShape.circle,
                 ),
               ),
               const SizedBox(width: 6),
               Text(
-                label, 
+                label,
                 style: TextStyle(
                   color: isSelected ? Colors.white : Colors.grey,
                   fontWeight: FontWeight.bold,

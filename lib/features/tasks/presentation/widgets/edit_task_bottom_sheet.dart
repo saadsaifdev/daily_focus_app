@@ -1,10 +1,10 @@
-import 'package:daily_focus_app/constants.dart';
-import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
-import 'package:daily_focus_app/model/task_model.dart';
-import 'package:daily_focus_app/widgets/category_cards.dart';
-import 'package:daily_focus_app/widgets/custom_text_field.dart';
-import 'package:daily_focus_app/widgets/primary_button.dart';
-import 'package:daily_focus_app/widgets/priority_card.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
+import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/category_cards.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_text_field.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/primary_button.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/priority_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -47,8 +47,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
       ..priority = selectedPriority
       ..category = selectedCategory;
     try {
-      await task.save();
-      if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
+      await tasksCubit.saveTask(task);
       if (mounted && ModalRoute.of(context)?.isCurrent == true) {
         Navigator.pop(context);
       }

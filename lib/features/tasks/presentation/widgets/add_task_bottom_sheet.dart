@@ -1,6 +1,6 @@
-import 'package:daily_focus_app/cubits/add_task_cubit/add_task_cubit.dart';
-import 'package:daily_focus_app/cubits/tasks_cubit/tasks_cubit.dart';
-import 'package:daily_focus_app/widgets/add_task_form.dart';
+import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
+import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_form.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
@@ -22,6 +22,7 @@ class AddTaskBottomSheet extends StatelessWidget {
           create: (context) {
             final tasksCubit = context.read<TasksCubit>();
             return AddTaskCubit(
+              repository: tasksCubit.repository,
               onTaskAdded: () {
                 if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
               },
