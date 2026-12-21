@@ -4,6 +4,7 @@ class TaskCard extends StatelessWidget {
   const TaskCard({
     super.key,
     required this.title,
+    required this.subtitle,
     required this.time,
     required this.isCompleted,
     required this.priority,
@@ -14,13 +15,14 @@ class TaskCard extends StatelessWidget {
   });
 
   final String title;
+  final String subtitle;
   final String time;
   final bool isCompleted;
   final String priority;
   final String category;
   final VoidCallback onDelete;
   final VoidCallback onToggle;
-  final VoidCallback onCardTap; 
+  final VoidCallback onCardTap;
 
   @override
   Widget build(BuildContext context) {
@@ -55,8 +57,7 @@ class TaskCard extends StatelessWidget {
           Expanded(
             child: GestureDetector(
               onTap: onCardTap,
-              behavior: HitTestBehavior
-                  .opaque, 
+              behavior: HitTestBehavior.opaque,
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.start,
                 children: [
@@ -74,6 +75,24 @@ class TaskCard extends StatelessWidget {
                     maxLines: 1,
                     overflow: TextOverflow.ellipsis,
                   ),
+                  if (subtitle.trim().isNotEmpty) ...[
+                    const SizedBox(height: 4),
+                    Text(
+                      subtitle,
+                      style: TextStyle(
+                        color: isCompleted
+                            ? Colors.grey.shade600
+                            : Colors.grey.shade400,
+                        fontSize: 13,
+                        decoration: isCompleted
+                            ? TextDecoration.lineThrough
+                            : TextDecoration.none,
+                        decorationColor: Colors.grey,
+                      ),
+                      maxLines: 2,
+                      overflow: TextOverflow.ellipsis,
+                    ),
+                  ],
                   const SizedBox(height: 6),
                   Row(
                     children: [

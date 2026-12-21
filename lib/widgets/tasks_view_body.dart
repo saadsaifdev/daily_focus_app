@@ -106,6 +106,7 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                       final task = tasks[index];
 
                       return TaskCard(
+                        subtitle: task.subtitle,
                         title: task.title,
                         time: task.time,
                         isCompleted: task.isCompleted,
