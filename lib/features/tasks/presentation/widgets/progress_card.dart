@@ -1,5 +1,5 @@
-import 'package:daily_focus_app/constants.dart';
-import 'package:flutter/material.dart'; 
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:flutter/material.dart';
 
 class ProgressCard extends StatelessWidget {
   final int totalTasks;
@@ -131,7 +131,7 @@ class ProgressCard extends StatelessWidget {
                     ).createShader(bounds);
                   },
                   child: LinearProgressIndicator(
-                    value: progressPercentage, 
+                    value: progressPercentage,
                     minHeight: 5,
                     color: Colors.white,
                     backgroundColor: Colors.transparent,

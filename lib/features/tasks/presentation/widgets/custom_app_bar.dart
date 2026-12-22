@@ -1,5 +1,5 @@
-import 'package:daily_focus_app/constants.dart';
-import 'package:daily_focus_app/widgets/custom_search_icon.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_search_icon.dart';
 import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget {

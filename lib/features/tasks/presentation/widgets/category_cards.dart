@@ -1,4 +1,4 @@
-import 'package:daily_focus_app/constants.dart';
+import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:flutter/material.dart';
 
 class CategoryCard extends StatelessWidget {
@@ -23,22 +23,26 @@ class CategoryCard extends StatelessWidget {
         padding: const EdgeInsets.symmetric(vertical: 10, horizontal: 16),
         decoration: BoxDecoration(
           color: isSelected ? kPrimaryContainer : kCardBackgroundColor,
-          borderRadius: BorderRadius.circular(20), 
+          borderRadius: BorderRadius.circular(20),
         ),
         child: Row(
-          mainAxisSize: MainAxisSize.min, 
+          mainAxisSize: MainAxisSize.min,
           children: [
             Icon(
               icon,
               size: 18,
-              color: isSelected ? const Color(0xFF1E1E96) : Colors.grey.shade400,
+              color: isSelected
+                  ? const Color(0xFF1E1E96)
+                  : Colors.grey.shade400,
             ),
             const SizedBox(width: 8),
             Text(
               label,
               style: TextStyle(
-                color: isSelected ? const Color(0xFF1E1E96) : Colors.grey.shade300,
-                fontWeight: FontWeight.w600, 
+                color: isSelected
+                    ? const Color(0xFF1E1E96)
+                    : Colors.grey.shade300,
+                fontWeight: FontWeight.w600,
                 fontSize: 14,
               ),
             ),
