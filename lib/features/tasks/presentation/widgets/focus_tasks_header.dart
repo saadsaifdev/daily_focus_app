@@ -1,53 +1,63 @@
 import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
 import 'package:flutter/material.dart';
 
-class FocusTasksHeader extends StatelessWidget {
-  const FocusTasksHeader({super.key, required this.pendingTasks});
+String taskSortLabel(TaskSortOption option) => switch (option) {
+  TaskSortOption.newest => 'Newest',
+  TaskSortOption.oldest => 'Oldest',
+  TaskSortOption.dueDate => 'Due date',
+  TaskSortOption.priority => 'Priority',
+};
 
-  final int pendingTasks;
+class FocusTasksHeader extends StatelessWidget {
+  const FocusTasksHeader({
+    super.key,
+    required this.sortOption,
+    required this.onOrderTap,
+  });
+
+  final TaskSortOption sortOption;
+  final VoidCallback onOrderTap;
 
   @override
   Widget build(BuildContext context) {
     return Row(
       children: [
-        const Text(
-          "Focus Tasks",
-          style: TextStyle(
-            color: Colors.white,
-            fontSize: 20,
-            fontWeight: FontWeight.bold,
-          ),
-        ),
-        const SizedBox(width: 8),
-        Container(
-          padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 5),
-          decoration: BoxDecoration(
-            color: kSurfaceHighestColor,
-            borderRadius: BorderRadius.circular(12),
-          ),
+        const Expanded(
           child: Text(
-            "$pendingTasks PENDING",
-            style: const TextStyle(
-              color: kPrimaryContainer,
-              fontSize: 11,
+            'Focus Tasks',
+            style: TextStyle(
+              color: Colors.white,
+              fontSize: 20,
               fontWeight: FontWeight.bold,
             ),
           ),
         ),
-        const Spacer(),
-        Row(
-          children: const [
-            Icon(Icons.swap_vert, color: kOnSurfaceVariant, size: 20),
-            SizedBox(width: 4),
-            Text(
-              "Order",
-              style: TextStyle(
-                color: kOnSurfaceVariant,
-                fontSize: 15,
-                fontWeight: FontWeight.w500,
+        Material(
+          color: kCardActiveColor,
+          borderRadius: BorderRadius.circular(14),
+          child: InkWell(
+            onTap: onOrderTap,
+            borderRadius: BorderRadius.circular(14),
+            child: Padding(
+              padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 12),
+              child: Row(
+                mainAxisSize: MainAxisSize.min,
+                children: [
+                  const Icon(Icons.swap_vert, color: kPrimaryColor, size: 20),
+                  const SizedBox(width: 4),
+                  Text(
+                    taskSortLabel(sortOption),
+                    style: const TextStyle(
+                      color: kOnSurfaceVariant,
+                      fontSize: 14,
+                      fontWeight: FontWeight.w600,
+                    ),
+                  ),
+                ],
               ),
             ),
-          ],
+          ),
         ),
       ],
     );
