@@ -84,9 +84,9 @@ Do NOT move or reorganize files outside the scope of the current requested step.
 
 ## 6. Project Roadmap (Work One Phase & Branch at a Time)
 Do NOT implement future phases proactively. Update `[ ]` -> `[x]` only after a phase is verified and committed.
-- **[ ] Phase 0 — Baseline Lock:** Confirm `subtitle` displays on `TaskCard`, pass `flutter analyze && flutter test`, commit current baseline, add this `AGENTS.md`.
-- **[ ] Phase 1 — Foundation:** Fix translucent background on `edit_task_bottom_sheet.dart`; add nullable `dueDate` and `createdAt` to `TaskModel` + regenerate adapter; introduce `TaskRepository` and enums; migrate gradually to the target folder structure.
-- **[ ] Phase 2 — Search, Filter & Order:** Add status/category/priority filter bar, functional `Order` menu, dedicated `Search` view (reusing `TaskCard`), custom empty states, and unit/widget tests for filter/sort logic.
+- **[x] Phase 0 — Baseline Lock:** Confirm `subtitle` displays on `TaskCard`, pass `flutter analyze && flutter test`, commit current baseline, add this `AGENTS.md`.
+- **[x] Phase 1 — Foundation:** Fix translucent background on `edit_task_bottom_sheet.dart`; add nullable `dueDate` and `createdAt` to `TaskModel` + regenerate adapter; introduce `TaskRepository` and enums; migrate gradually to the target folder structure.
+- **[x] Phase 2 — Search, Filter & Order:** Add status/category/priority filter bar, functional `Order` menu, dedicated `Search` view (reusing `TaskCard`), custom empty states, and unit/widget tests for filter/sort logic.
 - **[ ] Phase 3 — Calendar, UX Polish & Reminders:** Add calendar view for `dueDate` tasks, `SnackBar` Undo Delete / `Dismissible`, centralized `ThemeData`, and local notifications (with timezone & platform permissions).
 - **[ ] Phase 4 — Authentication (Deferred — Real Firebase Auth):** Login, Register, validation, `authStateChanges`, logout, and per-user task storage isolation. *(Do NOT build fake local password auth pretending to be secure.)*
 - **[ ] Phase 5 — Portfolio Polish:** Clean Git history, thorough `README.md` (screenshots/GIF, architecture, features, setup), and interview walkthrough notes.

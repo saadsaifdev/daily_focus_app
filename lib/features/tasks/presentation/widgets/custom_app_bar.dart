@@ -7,9 +7,11 @@ class CustomAppBar extends StatelessWidget {
     super.key,
     required this.title,
     required this.searchIcon,
+    required this.onSearchTap,
   });
   final String title;
   final IconData searchIcon;
+  final VoidCallback onSearchTap;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -24,7 +26,7 @@ class CustomAppBar extends StatelessWidget {
           ),
         ),
         Spacer(),
-        CustomSearchIcon(icon: searchIcon),
+        CustomSearchIcon(icon: searchIcon, onTap: onSearchTap),
       ],
     );
   }

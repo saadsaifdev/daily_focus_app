@@ -5,6 +5,8 @@ import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cub
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/main.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
+import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_status_control.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_form.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/task_card.dart';
@@ -104,6 +106,11 @@ void main() {
     await tester.pumpWidget(const DailyFocusApp());
     expect(find.text('legacy time'), findsOneWidget);
     final cubit = tester.element(find.byType(TaskCard)).read<TasksCubit>();
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    await tester.enterText(find.byType(TextField), 'details');
+    await tester.tap(find.text('Active 1'));
+    await tester.pumpAndSettle();
 
     await tester.tap(find.text('Original'));
     await tester.pumpAndSettle();
@@ -134,7 +141,11 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(box.values.single.isCompleted, isTrue);
-    expect(find.text('0 PENDING'), findsOneWidget);
+    expect(find.text('Active 0'), findsOneWidget);
+    expect(find.byType(TaskCard), findsNothing);
+    await tester.tap(find.text('Done 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Updated'), findsOneWidget);
 
     await tester.runAsync(() async {
       final refreshed = cubit.stream.first;
@@ -144,5 +155,105 @@ void main() {
     await tester.pumpAndSettle();
     expect(box.isEmpty, isTrue);
     expect(find.byType(TaskCard), findsNothing);
+  });
+  testWidgets('search reset and status keep overall progress', (tester) async {
+    await tester.runAsync(
+      () => box.addAll([
+        TaskModel(
+          id: 'a',
+          title: 'Alpha',
+          subtitle: 'Secret notes',
+          priority: 'HIGH',
+          category: 'WORK',
+          time: '',
+        ),
+        TaskModel(
+          id: 'b',
+          title: 'Beta',
+          subtitle: '',
+          priority: 'LOW',
+          category: 'WORK',
+          time: '',
+          isCompleted: true,
+        ),
+      ]),
+    );
+    await tester.pumpWidget(const DailyFocusApp());
+    await tester.tap(find.byIcon(Icons.search));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear search'), findsNothing);
+    expect(find.byIcon(Icons.search), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'SECRET');
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Clear search'), findsOneWidget);
+    await tester.tap(find.byTooltip('Clear search'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsOneWidget);
+    expect(find.byTooltip('Clear search'), findsNothing);
+    expect(find.text('Beta'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'SECRET');
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsOneWidget);
+    expect(find.text('Beta'), findsNothing);
+    expect(find.text('1 of 2 tasks completed'), findsOneWidget);
+    expect(find.text('Active 1'), findsOneWidget);
+    expect(find.text('All 2'), findsOneWidget);
+    expect(find.text('Done 1'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'nothing');
+    await tester.pumpAndSettle();
+    expect(find.text('No tasks match your search or filters'), findsOneWidget);
+    await tester.tap(find.text('Reset filters'));
+    await tester.pumpAndSettle();
+    expect(
+      tester.widget<TextField>(find.byType(TextField)).controller!.text,
+      '',
+    );
+    expect(find.text('Alpha'), findsOneWidget);
+    await tester.tap(find.text('Done 1'));
+    await tester.pumpAndSettle();
+    expect(find.text('Alpha'), findsNothing);
+    expect(find.text('Beta'), findsOneWidget);
+    expect(find.text('1 of 2 tasks completed'), findsOneWidget);
+    await tester.enterText(find.byType(TextField), 'Beta');
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Cancel'));
+    await tester.pumpAndSettle();
+    expect(find.byType(TextField), findsNothing);
+    final cubit = tester.element(find.byType(TaskCard)).read<TasksCubit>();
+    expect(cubit.searchQuery, isEmpty);
+  });
+  testWidgets('order sheet selects a sort option', (tester) async {
+    await tester.pumpWidget(const DailyFocusApp());
+    await tester.tap(find.text('Newest'));
+    await tester.pumpAndSettle();
+    expect(find.byIcon(Icons.check), findsOneWidget);
+    await tester.tap(find.text('Oldest'));
+    await tester.pumpAndSettle();
+    final cubit = tester.element(find.text('Oldest')).read<TasksCubit>();
+    expect(cubit.sortOption.name, 'oldest');
+    expect(find.text('Oldest'), findsOneWidget);
+    expect(find.text('Sort by'), findsNothing);
+  });
+  testWidgets('status control fits a narrow phone', (tester) async {
+    tester.view.physicalSize = const Size(320, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: TaskStatusControl(
+            selected: TaskStatusFilter.all,
+            total: 12345,
+            completed: 12345,
+            onSelected: (_) {},
+          ),
+        ),
+      ),
+    );
+    expect(find.text('All 12345'), findsOneWidget);
+    expect(find.text('Active 0'), findsOneWidget);
+    expect(find.text('Done 12345'), findsOneWidget);
+    expect(tester.takeException(), isNull);
   });
 }
