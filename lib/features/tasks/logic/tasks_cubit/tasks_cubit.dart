@@ -16,6 +16,8 @@ class TasksCubit extends Cubit<TasksState> {
 
   // Filtered and sorted tasks (source of truth for the task list UI).
   List<TaskModel> visibleTasks = [];
+  List<TaskModel> trashedTasks = [];
+  int get trashedCount => trashedTasks.length;
 
   String searchQuery = '';
   TaskStatusFilter statusFilter = TaskStatusFilter.all;
@@ -24,8 +26,12 @@ class TasksCubit extends Cubit<TasksState> {
   bool get hasActiveFilters =>
       searchQuery.trim().isNotEmpty || statusFilter != TaskStatusFilter.all;
 
-  void fetchAllTasks() {
-    tasks = repository.getAll();
+  Future<void> fetchAllTasks() async {
+    final all = await repository.load();
+    if (isClosed) return;
+    tasks = all.where((task) => task.deletedAt == null).toList();
+    trashedTasks = all.where((task) => task.deletedAt != null).toList()
+      ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
     _applyFiltersAndSort();
     emit(TasksSuccess());
   }
@@ -118,16 +124,29 @@ class TasksCubit extends Cubit<TasksState> {
 
   Future<void> saveTask(TaskModel task) async {
     await repository.save(task);
-    if (!isClosed) fetchAllTasks();
+    if (!isClosed) await fetchAllTasks();
   }
 
-  Future<void> restoreTask(TaskModel task) async {
-    await repository.add(task);
-    if (!isClosed) fetchAllTasks();
+  Future<void> moveTaskToTrash(TaskModel task) async {
+    await repository.moveToTrash(task);
+    if (!isClosed) await fetchAllTasks();
   }
 
-  Future<void> deleteTask(TaskModel task) async {
-    await repository.delete(task);
-    if (!isClosed) fetchAllTasks();
+  Future<bool> restoreTaskById(String id) async {
+    final restored = await repository.restoreById(id);
+    if (restored && !isClosed) await fetchAllTasks();
+    return restored;
+  }
+
+  Future<void> permanentlyDeleteTask(TaskModel task) async {
+    if (task.isInBox && task.deletedAt != null) {
+      await repository.delete(task);
+      if (!isClosed) await fetchAllTasks();
+    }
+  }
+
+  Future<void> emptyTrash() async {
+    await repository.emptyTrash();
+    if (!isClosed) await fetchAllTasks();
   }
 }

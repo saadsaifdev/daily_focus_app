@@ -53,6 +53,7 @@ void main() {
       ]),
     );
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.calendar_month_rounded));
     await tester.pumpAndSettle();
     expect(find.text('today pending'), findsOneWidget);
@@ -85,70 +86,11 @@ void main() {
     expect(find.text('No tasks for this day'), findsOneWidget);
   });
 
-  testWidgets('swipe and trash undo restore fresh Hive objects', (
-    tester,
-  ) async {
-    final original = task(
-      'restore me',
-      due: DateTime(2028, 2, 3, 9, 30),
-      completed: true,
-    );
-    await tester.runAsync(() => box.add(original));
-    await tester.pumpWidget(const DailyFocusApp());
-    final cubit = tester
-        .element(find.byType(DismissibleTaskCard))
-        .read<TasksCubit>();
-    await tester.runAsync(() async {
-      final refresh = cubit.stream.first;
-      await tester.drag(find.byType(Dismissible), const Offset(-500, 0));
-      await tester.pumpAndSettle();
-      await refresh.timeout(const Duration(seconds: 5));
-    });
-    await tester.pumpAndSettle();
-    expect(box.isEmpty, isTrue);
-    expect(tester.takeException(), isNull);
-    await tester.runAsync(() async {
-      final refresh = cubit.stream.first;
-      await tester.tap(find.text('Undo'));
-      await refresh.timeout(const Duration(seconds: 5));
-    });
-    await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    final restored = box.values.single;
-    expect(restored, isNot(same(original)));
-    expect(restored.id, original.id);
-    expect(restored.dueDate, original.dueDate);
-    expect(restored.createdAt, original.createdAt);
-    expect(restored.isCompleted, isTrue);
-    await tester.runAsync(() async {
-      final refresh = cubit.stream.first;
-      await tester.tap(find.byIcon(Icons.delete_outline).first);
-      await refresh.timeout(const Duration(seconds: 5));
-    });
-    await tester.pumpAndSettle();
-    expect(box.isEmpty, isTrue);
-    await tester.runAsync(() async {
-      final refresh = cubit.stream.first;
-      await tester.tap(find.text('Undo'));
-      await refresh.timeout(const Duration(seconds: 5));
-    });
-    await tester.pumpAndSettle();
-    expect(box.values.single, isNot(same(restored)));
-    expect(box.values.single.subtitle, 'details');
-    await tester.pump(const Duration(seconds: 5));
-    await tester.pumpAndSettle();
-    await tester.runAsync(
-      () => Future<void>.delayed(const Duration(milliseconds: 20)),
-    );
-    expect(tester.takeException(), isNull);
-  });
-
   testWidgets('adding a task persists the selected due date and time', (
     tester,
   ) async {
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
     await tester.enterText(find.byType(TextFormField).first, 'dated task');
@@ -182,6 +124,7 @@ void main() {
   ) async {
     await tester.runAsync(() => box.add(task('edit legacy')));
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     final cubit = tester
         .element(find.byType(DismissibleTaskCard))
         .read<TasksCubit>();

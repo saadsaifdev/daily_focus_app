@@ -31,6 +31,9 @@ class TaskModel extends HiveObject {
   @HiveField(8)
   DateTime? createdAt;
 
+  @HiveField(9)
+  DateTime? deletedAt;
+
   TaskModel({
     required this.id,
     required this.title,
@@ -41,5 +44,6 @@ class TaskModel extends HiveObject {
     this.isCompleted = false,
     this.dueDate,
     this.createdAt,
+    this.deletedAt,
   });
 }

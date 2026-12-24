@@ -95,10 +95,36 @@ abstract final class AppTheme {
       headerBackgroundColor: surfaceContainer,
       headerForegroundColor: onSurface,
     ),
-    timePickerTheme: const TimePickerThemeData(
+    timePickerTheme: TimePickerThemeData(
       backgroundColor: surfaceLow,
       dialBackgroundColor: surfaceContainer,
-      hourMinuteColor: surfaceHigh,
+      hourMinuteColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? primaryContainer
+            : surfaceContainer,
+      ),
+      hourMinuteTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? onPrimaryContainer
+            : onSurfaceVariant,
+      ),
+      dayPeriodColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? primaryContainer
+            : surfaceContainer,
+      ),
+      dayPeriodTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? onPrimaryContainer
+            : onSurfaceVariant,
+      ),
+      dialHandColor: primaryContainer,
+      dialTextColor: WidgetStateColor.resolveWith(
+        (states) => states.contains(WidgetState.selected)
+            ? onPrimaryContainer
+            : onSurface,
+      ),
+      entryModeIconColor: primary,
     ),
     bottomSheetTheme: const BottomSheetThemeData(backgroundColor: surfaceLow),
     snackBarTheme: SnackBarThemeData(
@@ -109,6 +135,7 @@ abstract final class AppTheme {
         side: BorderSide(color: outlineVariant.withValues(alpha: .4)),
       ),
       actionTextColor: primary,
+      contentTextStyle: const TextStyle(color: onSurface, fontSize: 14),
     ),
   );
 }

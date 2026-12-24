@@ -2,10 +2,9 @@ import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
-import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_bottom_sheet.dart';
-import 'package:daily_focus_app/features/tasks/presentation/widgets/bottom_action_row.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_app_bar.dart';
 import 'package:daily_focus_app/features/tasks/presentation/views/calendar_view.dart';
+import 'package:daily_focus_app/features/tasks/presentation/views/trash_view.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/dismissible_task_card.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/focus_tasks_header.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/progress_card.dart';
@@ -115,15 +114,6 @@ class _TasksViewBodyState extends State<TasksViewBody> {
     BlocProvider.of<TasksCubit>(context).fetchAllTasks();
   }
 
-  void _openAddTaskSheet() {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: kCardBackgroundColor,
-      builder: (context) => const AddTaskBottomSheet(),
-    );
-  }
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -217,12 +207,24 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                 else
                   CustomAppBar(
                     title: "Daily Focus",
+                    trashedCount: cubit.trashedCount,
+                    onTrashTap: () {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const TrashView(),
+                        ),
+                      );
+                    },
                     searchIcon: Icons.search,
-                    onCalendarTap: () => Navigator.of(context).push(
-                      MaterialPageRoute<void>(
-                        builder: (_) => const CalendarView(),
-                      ),
-                    ),
+                    onCalendarTap: () {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const CalendarView(),
+                        ),
+                      );
+                    },
                     onSearchTap: () => setState(() => _searchOpen = true),
                   ),
                 const SizedBox(height: 24),
@@ -283,7 +285,17 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                 ),
 
                 const SizedBox(height: 16),
-                BottomActionRow(onAddTap: _openAddTaskSheet),
+                const Align(
+                  alignment: Alignment.centerLeft,
+                  child: Padding(
+                    padding: EdgeInsets.only(right: 72),
+                    child: Text(
+                      "You're making steady headway today",
+                      maxLines: 2,
+                      style: TextStyle(color: kOnSurfaceVariant, fontSize: 16),
+                    ),
+                  ),
+                ),
                 const SizedBox(height: 16),
               ],
             );
