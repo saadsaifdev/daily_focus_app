@@ -19,11 +19,13 @@ class TaskCard extends StatelessWidget {
     this.deletedAt,
     this.subtasks = const [],
     this.repeat = TaskRepeatRule.none,
+    this.reminderEnabled = false,
   });
 
   final DateTime? dueDate, now, deletedAt;
   final List<SubtaskItem> subtasks;
   final TaskRepeatRule repeat;
+  final bool reminderEnabled;
   final String title;
   final String subtitle;
   final String time;
@@ -153,6 +155,15 @@ class TaskCard extends StatelessWidget {
                               fontSize: 10,
                             ),
                           ),
+                        ),
+                      if (reminderEnabled &&
+                          !isCompleted &&
+                          deletedAt == null &&
+                          dueDate != null)
+                        const Icon(
+                          Icons.notifications_active_outlined,
+                          size: 14,
+                          color: Color(0xFFC7C4D7),
                         ),
                       if (subtasks.isNotEmpty)
                         _metadataChip(

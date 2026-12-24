@@ -110,12 +110,6 @@ class _TasksViewBodyState extends State<TasksViewBody> {
   }
 
   @override
-  void initState() {
-    super.initState();
-    BlocProvider.of<TasksCubit>(context).fetchAllTasks();
-  }
-
-  @override
   Widget build(BuildContext context) {
     return SafeArea(
       child: Padding(

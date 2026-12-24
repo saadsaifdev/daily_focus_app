@@ -25,6 +25,7 @@ class AddTaskBottomSheet extends StatelessWidget {
             final tasksCubit = context.read<TasksCubit>();
             return AddTaskCubit(
               repository: tasksCubit.repository,
+              onTaskPersisted: tasksCubit.syncReminder,
               onTaskAdded: () async {
                 if (!tasksCubit.isClosed) await tasksCubit.fetchAllTasks();
               },

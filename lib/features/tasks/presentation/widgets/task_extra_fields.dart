@@ -10,7 +10,13 @@ class TaskExtraFields extends StatefulWidget {
     required this.subtasks,
     required this.onRepeatChanged,
     required this.onSubtasksChanged,
+    this.reminderEnabled = false,
+    this.onReminderChanged,
+    this.requestReminderPermission,
   });
+  final bool reminderEnabled;
+  final ValueChanged<bool>? onReminderChanged;
+  final Future<bool> Function()? requestReminderPermission;
   final DateTime? dueDate;
   final TaskRepeatRule repeat;
   final List<SubtaskItem> subtasks;
@@ -22,6 +28,28 @@ class TaskExtraFields extends StatefulWidget {
 
 class _TaskExtraFieldsState extends State<TaskExtraFields> {
   final controller = TextEditingController();
+  bool requesting = false;
+  Future<void> changeReminder(bool value) async {
+    if (!value) {
+      widget.onReminderChanged?.call(false);
+      return;
+    }
+    setState(() => requesting = true);
+    bool granted = false;
+    try {
+      granted = await widget.requestReminderPermission?.call() ?? false;
+    } catch (_) {}
+    if (!mounted) return;
+    setState(() => requesting = false);
+    if (granted && widget.dueDate != null) {
+      widget.onReminderChanged?.call(true);
+    } else if (!granted) {
+      ScaffoldMessenger.of(context).showSnackBar(
+        const SnackBar(content: Text("Notification permission denied")),
+      );
+    }
+  }
+
   @override
   void dispose() {
     controller.dispose();
@@ -42,6 +70,27 @@ class _TaskExtraFieldsState extends State<TaskExtraFields> {
   Widget build(BuildContext context) => Column(
     crossAxisAlignment: CrossAxisAlignment.start,
     children: [
+      SwitchListTile(
+        contentPadding: EdgeInsets.zero,
+        title: const Text('Remind me'),
+        value: widget.reminderEnabled,
+        onChanged:
+            widget.dueDate == null ||
+                requesting ||
+                widget.onReminderChanged == null
+            ? null
+            : changeReminder,
+      ),
+      if (widget.dueDate == null)
+        const Text(
+          'Select a due date and time to enable a reminder',
+          style: TextStyle(color: AppTheme.outline, fontSize: 12),
+        ),
+      if (widget.dueDate != null && !widget.dueDate!.isAfter(DateTime.now()))
+        const Text(
+          'Set a future date and time for the reminder to fire',
+          style: TextStyle(color: AppTheme.outline, fontSize: 12),
+        ),
       const SizedBox(height: 20),
       const Text(
         'REPEAT',

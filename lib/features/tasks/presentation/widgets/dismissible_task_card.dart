@@ -116,6 +116,7 @@ class _DismissibleTaskCardState extends State<DismissibleTaskCard> {
           subtitle: t.subtitle,
           time: t.time,
           dueDate: t.dueDate,
+          reminderEnabled: t.isReminderEnabled,
           deletedAt: t.deletedAt,
           subtasks: t.subtasks,
           repeat: t.repeat,

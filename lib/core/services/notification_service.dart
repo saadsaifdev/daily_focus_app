@@ -21,6 +21,25 @@ abstract interface class NotificationService {
   });
 }
 
+class NoopNotificationService implements NotificationService {
+  const NoopNotificationService();
+  @override
+  Future<void> init({void Function(String taskId)? onNotificationTap}) async {}
+  @override
+  Future<bool> requestPermissions() async => false;
+  @override
+  Future<void> scheduleTaskReminder(TaskModel task) async {}
+  @override
+  Future<void> cancelTaskReminder(String taskId) async {}
+  @override
+  Future<void> cancelAll() async {}
+  @override
+  Future<void> rescheduleActiveTasks(
+    Iterable<TaskModel> tasks, {
+    bool notificationsEnabled = true,
+  }) async {}
+}
+
 /// Stable FNV-1a over UTF-8, reduced to a positive Android-compatible ID.
 /// Like every 31-bit hash, this may collide for different task IDs.
 int notificationIdForTask(String taskId) {
@@ -87,6 +106,23 @@ class LocalNotificationService implements NotificationService {
         },
       );
       _initialized = result == true;
+      if (_initialized) {
+        try {
+          final launch = await _plugin.getNotificationAppLaunchDetails();
+          final payload = launch?.notificationResponse?.payload;
+          if (launch?.didNotificationLaunchApp == true &&
+              payload != null &&
+              payload.isNotEmpty) {
+            onNotificationTap?.call(payload);
+          }
+        } on MissingPluginException {
+          /* No launch details available. */
+        } on PlatformException {
+          /* No launch details available. */
+        } on UnimplementedError {
+          /* No launch details available. */
+        }
+      }
     } on MissingPluginException {
       _initialized = false;
     } on PlatformException {

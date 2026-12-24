@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/task_extra_fields.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
@@ -24,6 +25,7 @@ class _AddTaskFormState extends State<AddTaskForm> {
   final TextEditingController subtitleController = TextEditingController();
 
   DateTime? dueDate;
+  bool reminderEnabled = false;
   TaskRepeatRule repeat = TaskRepeatRule.none;
   List<SubtaskItem> subtasks = [];
   String selectedPriority = 'MEDIUM';
@@ -264,11 +266,21 @@ class _AddTaskFormState extends State<AddTaskForm> {
                   value: dueDate,
                   onChanged: (value) => setState(() {
                     dueDate = value;
-                    if (value == null) repeat = TaskRepeatRule.none;
+                    if (value == null) {
+                      repeat = TaskRepeatRule.none;
+                      reminderEnabled = false;
+                    }
                   }),
                 ),
                 TaskExtraFields(
                   dueDate: dueDate,
+                  reminderEnabled: reminderEnabled,
+                  onReminderChanged: (value) =>
+                      setState(() => reminderEnabled = value),
+                  requestReminderPermission: context
+                      .read<TasksCubit>()
+                      .notifications
+                      .requestPermissions,
                   repeat: repeat,
                   subtasks: subtasks,
                   onRepeatChanged: (value) => setState(() => repeat = value),
@@ -293,6 +305,7 @@ class _AddTaskFormState extends State<AddTaskForm> {
                           'en_US',
                         ).format(dueDate ?? DateTime.now()),
                         dueDate: dueDate,
+                        reminderEnabled: reminderEnabled,
                         repeatRule: repeat.storedValue,
                         encodedSubtasks: SubtaskItem.encode(subtasks),
                         createdAt: DateTime.now(),

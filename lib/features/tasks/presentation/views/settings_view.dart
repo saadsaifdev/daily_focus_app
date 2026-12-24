@@ -69,6 +69,49 @@ class SettingsView extends StatelessWidget {
             ]),
           ),
           const SizedBox(height: 16),
+          ListenableBuilder(
+            listenable: settings,
+            builder: (context, _) => _section('Notifications', [
+              SwitchListTile(
+                contentPadding: EdgeInsets.zero,
+                title: const Text('Task Reminders'),
+                value: settings.notificationsEnabled,
+                onChanged: (value) async {
+                  final cubit = context.read<TasksCubit>();
+                  final messenger = ScaffoldMessenger.of(context);
+                  try {
+                    if (!value) {
+                      await settings.setNotificationsEnabled(false);
+                      await cubit.notifications.cancelAll();
+                    } else {
+                      final granted = await cubit.notifications
+                          .requestPermissions();
+                      if (!context.mounted) return;
+                      if (!granted) {
+                        messenger.showSnackBar(
+                          const SnackBar(
+                            content: Text('Notification permission denied'),
+                          ),
+                        );
+                        return;
+                      }
+                      await settings.setNotificationsEnabled(true);
+                      await cubit.reconcileReminders();
+                    }
+                  } catch (_) {
+                    if (context.mounted) {
+                      messenger.showSnackBar(
+                        const SnackBar(
+                          content: Text('Could not update notifications'),
+                        ),
+                      );
+                    }
+                  }
+                },
+              ),
+            ]),
+          ),
+          const SizedBox(height: 16),
           _section('Data & About', [
             BlocBuilder<TasksCubit, TasksState>(
               builder: (context, state) => ListTile(
