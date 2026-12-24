@@ -1,4 +1,6 @@
+import 'package:daily_focus_app/core/services/settings_service.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/core/theme/app_theme.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
@@ -16,6 +18,7 @@ void main() async {
 
   Hive.registerAdapter(TaskModelAdapter());
   await Hive.openBox<TaskModel>(kTaskBox);
+  await Hive.openBox<dynamic>('settings_box');
   runApp(const DailyFocusApp());
 }
 
@@ -24,14 +27,22 @@ class DailyFocusApp extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
-    return BlocProvider(
-      create: (context) => TasksCubit(TaskRepository()),
-      child: MaterialApp(
-        debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark().copyWith(
-          scaffoldBackgroundColor: kBackgroundColor,
+    return RepositoryProvider<SettingsHolder>(
+      create: (_) => SettingsHolder(
+        SettingsService(
+          box: Hive.isBoxOpen('settings_box')
+              ? Hive.box<dynamic>('settings_box')
+              : null,
         ),
-        home: const TasksView(),
+      ),
+      dispose: (settings) => settings.dispose(),
+      child: BlocProvider(
+        create: (context) => TasksCubit(TaskRepository()),
+        child: MaterialApp(
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.dark,
+          home: const TasksView(),
+        ),
       ),
     );
   }

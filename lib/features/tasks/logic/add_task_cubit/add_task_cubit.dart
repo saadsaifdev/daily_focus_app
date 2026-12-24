@@ -10,7 +10,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     : super(AddTaskInitial());
 
   final TaskRepository repository;
-  final void Function() onTaskAdded;
+  final Future<void> Function() onTaskAdded;
 
   Future<void> addTask(TaskModel task) async {
     if (state is AddTaskLoading) return;
@@ -18,7 +18,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     emit(AddTaskLoading());
     try {
       await repository.add(task);
-      onTaskAdded();
+      await onTaskAdded();
       if (!isClosed) emit(AddTaskSuccess(task));
     } catch (e) {
       if (!isClosed) emit(AddTaskFailure(e.toString()));

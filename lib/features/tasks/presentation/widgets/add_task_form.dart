@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_extra_fields.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
@@ -5,12 +6,14 @@ import 'package:daily_focus_app/features/tasks/presentation/widgets/category_car
 import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_text_field.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/primary_button.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/priority_card.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/due_date_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class AddTaskForm extends StatefulWidget {
-  const AddTaskForm({super.key});
+  const AddTaskForm({super.key, this.initialDueDate});
+  final DateTime? initialDueDate;
 
   @override
   State<AddTaskForm> createState() => _AddTaskFormState();
@@ -20,11 +23,20 @@ class _AddTaskFormState extends State<AddTaskForm> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController subtitleController = TextEditingController();
 
+  DateTime? dueDate;
+  TaskRepeatRule repeat = TaskRepeatRule.none;
+  List<SubtaskItem> subtasks = [];
   String selectedPriority = 'MEDIUM';
   String selectedCategory = 'WORK';
 
   final GlobalKey<FormState> formKey = GlobalKey();
   AutovalidateMode autovalidateMode = AutovalidateMode.disabled;
+
+  @override
+  void initState() {
+    super.initState();
+    dueDate = widget.initialDueDate;
+  }
 
   @override
   void dispose() {
@@ -45,17 +57,6 @@ class _AddTaskFormState extends State<AddTaskForm> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 Row(
                   children: [
                     Container(
@@ -258,6 +259,22 @@ class _AddTaskFormState extends State<AddTaskForm> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+                DueDateSelector(
+                  value: dueDate,
+                  onChanged: (value) => setState(() {
+                    dueDate = value;
+                    if (value == null) repeat = TaskRepeatRule.none;
+                  }),
+                ),
+                TaskExtraFields(
+                  dueDate: dueDate,
+                  repeat: repeat,
+                  subtasks: subtasks,
+                  onRepeatChanged: (value) => setState(() => repeat = value),
+                  onSubtasksChanged: (value) =>
+                      setState(() => subtasks = value),
+                ),
                 const SizedBox(height: 30),
                 PrimaryButton(
                   isLoading: state is AddTaskLoading,
@@ -274,7 +291,11 @@ class _AddTaskFormState extends State<AddTaskForm> {
                         time: DateFormat(
                           'h:mm a',
                           'en_US',
-                        ).format(DateTime.now()),
+                        ).format(dueDate ?? DateTime.now()),
+                        dueDate: dueDate,
+                        repeatRule: repeat.storedValue,
+                        encodedSubtasks: SubtaskItem.encode(subtasks),
+                        createdAt: DateTime.now(),
                       );
                       context.read<AddTaskCubit>().addTask(newTask);
                     } else {

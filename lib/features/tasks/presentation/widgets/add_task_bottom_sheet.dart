@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_sheet_handle.dart';
 import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_form.dart';
@@ -5,7 +6,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddTaskBottomSheet extends StatelessWidget {
-  const AddTaskBottomSheet({super.key});
+  const AddTaskBottomSheet({super.key, this.initialDueDate});
+  final DateTime? initialDueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -23,8 +25,8 @@ class AddTaskBottomSheet extends StatelessWidget {
             final tasksCubit = context.read<TasksCubit>();
             return AddTaskCubit(
               repository: tasksCubit.repository,
-              onTaskAdded: () {
-                if (!tasksCubit.isClosed) tasksCubit.fetchAllTasks();
+              onTaskAdded: () async {
+                if (!tasksCubit.isClosed) await tasksCubit.fetchAllTasks();
               },
             );
           },
@@ -38,7 +40,18 @@ class AddTaskBottomSheet extends StatelessWidget {
                 Navigator.pop(context, state.task);
               }
             },
-            child: const SingleChildScrollView(child: AddTaskForm()),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const TaskSheetHandle(),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: AddTaskForm(initialDueDate: initialDueDate),
+                  ),
+                ),
+              ],
+            ),
           ),
         ),
       ),

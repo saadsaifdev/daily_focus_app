@@ -49,6 +49,7 @@ void main() {
     expect(repository.getAll().single, same(task));
 
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     expect(find.text('Repository task'), findsOneWidget);
     expect(tester.takeException(), isNull);
   });
@@ -57,6 +58,7 @@ void main() {
     tester,
   ) async {
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.add));
     await tester.pumpAndSettle();
 
@@ -104,6 +106,7 @@ void main() {
       ),
     );
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     expect(find.text('legacy time'), findsOneWidget);
     final cubit = tester.element(find.byType(TaskCard)).read<TasksCubit>();
     await tester.tap(find.byIcon(Icons.search));
@@ -150,10 +153,13 @@ void main() {
     await tester.runAsync(() async {
       final refreshed = cubit.stream.first;
       await tester.tap(find.byIcon(Icons.delete_outline));
+      await tester.pumpAndSettle();
+      await tester.tap(find.text('Move to Trash').last);
+      await tester.pumpAndSettle();
       await refreshed.timeout(const Duration(seconds: 5));
     });
     await tester.pumpAndSettle();
-    expect(box.isEmpty, isTrue);
+    expect(box.values.single.deletedAt, isNotNull);
     expect(find.byType(TaskCard), findsNothing);
   });
   testWidgets('search reset and status keep overall progress', (tester) async {
@@ -179,6 +185,7 @@ void main() {
       ]),
     );
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.byIcon(Icons.search));
     await tester.pumpAndSettle();
     expect(find.byTooltip('Clear search'), findsNothing);
@@ -224,6 +231,7 @@ void main() {
   });
   testWidgets('order sheet selects a sort option', (tester) async {
     await tester.pumpWidget(const DailyFocusApp());
+    await tester.pumpAndSettle();
     await tester.tap(find.text('Newest'));
     await tester.pumpAndSettle();
     expect(find.byIcon(Icons.check), findsOneWidget);

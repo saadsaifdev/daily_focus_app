@@ -59,7 +59,8 @@ void main() {
       ),
       task('c', 'Legacy', 'Other', 'LOW'),
     ]);
-    cubit = TasksCubit(TaskRepository(box: box))..fetchAllTasks();
+    cubit = TasksCubit(TaskRepository(box: box));
+    await cubit.fetchAllTasks();
   });
   List<String> ids() => cubit.visibleTasks.map((t) => t.id).toList();
   test('search and status compose and reset', () {

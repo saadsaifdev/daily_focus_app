@@ -11,13 +11,13 @@ class CustomSearchIcon extends StatelessWidget {
       onTap: onTap,
       borderRadius: BorderRadius.circular(12),
       child: Container(
-        height: 46,
-        width: 46,
+        height: 40,
+        width: 40,
         decoration: BoxDecoration(
           color: Colors.white.withValues(alpha: 0.2),
           borderRadius: BorderRadius.circular(12),
         ),
-        child: Center(child: Icon(icon, color: kPrimaryColor, size: 24)),
+        child: Center(child: Icon(icon, color: kPrimaryColor, size: 22)),
       ),
     );
   }

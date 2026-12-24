@@ -9,7 +9,7 @@ Goals: clean state management, safe local persistence, testable business logic, 
 - **State Management:** `flutter_bloc` (Cubit)
 - **Local Storage:** `hive` / `hive_flutter`
 - **Date/Time Formatting:** `intl: ^0.20.2` (`DateFormat('h:mm a', 'en_US')`)
-- **Current `TaskModel`** (`lib/model/task_model.dart`, `typeId: 0`, extends `HiveObject`):
+- **Current `TaskModel`** (`lib/features/tasks/data/models/task_model.dart`, `typeId: 0`, extends `HiveObject`):
   - `@HiveField(0) final String id`
   - `@HiveField(1) String title`
   - `@HiveField(2) String subtitle`
@@ -17,31 +17,48 @@ Goals: clean state management, safe local persistence, testable business logic, 
   - `@HiveField(4) String category` (`'Work'`, `'Personal'`, `'Design'`, etc.)
   - `@HiveField(5) String time` (formatted string like `"5:20 PM"`)
   - `@HiveField(6) bool isCompleted` (default `false`)
-- **Box constant:** `kTaskBox` (in `lib/constants.dart`)
+  - `@HiveField(7) DateTime? dueDate`
+  - `@HiveField(8) DateTime? createdAt`
+  - `@HiveField(9) DateTime? deletedAt`
+  - `@HiveField(10) List<String>? encodedSubtasks` (JSON-encoded `SubtaskItem` entries)
+  - `@HiveField(11) String? repeatRule` (`null`, `daily`, `weekly`, `monthly`; parsed with `TaskRepeatRule`)
+  - Index 12 is unused and reserved for optional future reminders.
+- **Task box:** `kTaskBox` in `lib/core/constants/constants.dart`.
+- **Settings box:** `settings_box`, managed by `SettingsService`, stores `weekStartDay` (Saturday, Sunday, Monday; default Monday) and `calendarMonthView` (default `false`, Week).
+- **Latest verification baseline:** `flutter analyze` reported no issues and `flutter test` passed 41 tests.
 
-> Planned packages (e.g., `build_runner`, `hive_generator`, calendar, notifications, Firebase) are **not guaranteed installed yet**. Always inspect `pubspec.yaml` before using or assuming any package.
+> Planned packages (e.g., notifications and Firebase) are **not guaranteed installed yet**. Always inspect `pubspec.yaml` before using or assuming any package.
 
 ## 3. Current Structure (As-Is)
 Inspect actual files before editing; do NOT assume planned folders already exist.
 ```text
 lib/
+├── core/
+│   ├── constants/constants.dart
+│   ├── services/settings_service.dart
+│   └── theme/app_theme.dart
+├── features/tasks/
+│   ├── data/models/           # task_model.dart, task_model.g.dart, task_options.dart
+│   ├── data/repositories/     # task_repository.dart
+│   ├── logic/                 # add_task_cubit/, tasks_cubit/
+│   └── presentation/
+│       ├── views/             # tasks_view.dart, calendar_view.dart,
+│       │                      # settings_view.dart, trash_view.dart
+│       └── widgets/           # task_card.dart, tasks_view_body.dart,
+│                              # add_task_form.dart, add_task_bottom_sheet.dart,
+│                              # edit_task_bottom_sheet.dart, task_extra_fields.dart,
+│                              # task_sheet_handle.dart, due_date_selector.dart,
+│                              # dismissible_task_card.dart, confirm_delete_dialog.dart,
+│                              # task_snackbar.dart, and shared UI widgets
 ├── main.dart
-├── constants.dart
-├── simple_bloc_observer.dart
-├── model/
-│   ├── task_model.dart
-│   └── task_model.g.dart
-├── cubits/
-│   ├── add_task_cubit/ (add_task_cubit.dart, add_task_state.dart)
-│   └── tasks_cubit/    (tasks_cubit.dart, tasks_state.dart)
-├── views/
-│   └── tasks_view.dart
-└── widgets/            (task_card, tasks_view_body, add/edit bottom sheets,
-                         add_task_form, focus_tasks_header, progress_card,
-                         priority_card, category_cards, custom_app_bar,
-                         custom_search_icon, custom_text_field, primary_button,
-                         bottom_action_row)
+└── simple_bloc_observer.dart
 test/
+├── phase_3a_test.dart
+├── phase_3_calendar_settings_test.dart
+├── phase_3_subtasks_recurring_test.dart
+├── trash_test.dart
+├── task_filters_test.dart
+├── task_foundation_test.dart
 └── widget_test.dart
 ```
 
@@ -74,10 +91,8 @@ Do NOT move or reorganize files outside the scope of the current requested step.
 - **Single Source of Truth:** Hold `allTasks` (loaded from Hive/Repository) plus active view state (`searchQuery`, `statusFilter`, `categoryFilter`, `priorityFilter`, `sortOption`, `selectedDate`). Derive `visibleTasks` through one pure filtering/sorting function so Search, Filter, Order, and Calendar compose cleanly without conflicting lists.
 - **Repository boundary (Phase 1+):** Keep direct `Hive.box` calls inside `TaskRepository` so Cubits manage state/logic and remain easy to unit test.
 - **Safe Hive evolution (Backward Compatibility):**
-  - Never delete or renumber existing `@HiveField(0..6)`.
-  - Add future fields as **nullable** at new indices:
-    - `@HiveField(7) DateTime? dueDate` (for Calendar, chronological sorting, reminders)
-    - `@HiveField(8) DateTime? createdAt` (for newest/oldest sorting)
+  - Never delete or renumber existing `@HiveField(0..11)`.
+  - Add future fields as **nullable** at unused indices; index 12 is reserved for optional future reminders.
   - Never sort chronologically or filter dates using the formatted `time` string (`"5:20 PM"`). Keep displaying legacy `time` strings safely when `dueDate` is `null`.
 - **CRUD persistence:** Mutate existing `HiveObject` instances in place, call `save()`/`delete()`, and trigger `fetchAllTasks()` **once** per successful change (avoid duplicate refreshes in listeners + callbacks).
 - **Type safety:** Prefer enums for priority, status, and sort options with safe fallback mapping from legacy stored strings.
@@ -87,7 +102,7 @@ Do NOT implement future phases proactively. Update `[ ]` -> `[x]` only after a p
 - **[x] Phase 0 — Baseline Lock:** Confirm `subtitle` displays on `TaskCard`, pass `flutter analyze && flutter test`, commit current baseline, add this `AGENTS.md`.
 - **[x] Phase 1 — Foundation:** Fix translucent background on `edit_task_bottom_sheet.dart`; add nullable `dueDate` and `createdAt` to `TaskModel` + regenerate adapter; introduce `TaskRepository` and enums; migrate gradually to the target folder structure.
 - **[x] Phase 2 — Search, Filter & Order:** Add status/category/priority filter bar, functional `Order` menu, dedicated `Search` view (reusing `TaskCard`), custom empty states, and unit/widget tests for filter/sort logic.
-- **[ ] Phase 3 — Calendar, UX Polish & Reminders:** Add calendar view for `dueDate` tasks, `SnackBar` Undo Delete / `Dismissible`, centralized `ThemeData`, and local notifications (with timezone & platform permissions).
+- **[x] Phase 3 — Calendar & UX Polish:** Calendar, settings, Trash / Undo Delete, centralized `ThemeData`, subtasks, and recurring tasks. **Local Notifications (`Remind me`) are intentionally deferred** to a future separate task/branch; they are not implemented, and no notification packages or native Android/iOS changes were made for them.
 - **[ ] Phase 4 — Authentication (Deferred — Real Firebase Auth):** Login, Register, validation, `authStateChanges`, logout, and per-user task storage isolation. *(Do NOT build fake local password auth pretending to be secure.)*
 - **[ ] Phase 5 — Portfolio Polish:** Clean Git history, thorough `README.md` (screenshots/GIF, architecture, features, setup), and interview walkthrough notes.
 

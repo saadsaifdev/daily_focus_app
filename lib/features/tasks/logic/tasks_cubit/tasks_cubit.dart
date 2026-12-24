@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
@@ -16,6 +17,8 @@ class TasksCubit extends Cubit<TasksState> {
 
   // Filtered and sorted tasks (source of truth for the task list UI).
   List<TaskModel> visibleTasks = [];
+  List<TaskModel> trashedTasks = [];
+  int get trashedCount => trashedTasks.length;
 
   String searchQuery = '';
   TaskStatusFilter statusFilter = TaskStatusFilter.all;
@@ -24,8 +27,12 @@ class TasksCubit extends Cubit<TasksState> {
   bool get hasActiveFilters =>
       searchQuery.trim().isNotEmpty || statusFilter != TaskStatusFilter.all;
 
-  void fetchAllTasks() {
-    tasks = repository.getAll();
+  Future<void> fetchAllTasks() async {
+    final all = await repository.load();
+    if (isClosed) return;
+    tasks = all.where((task) => task.deletedAt == null).toList();
+    trashedTasks = all.where((task) => task.deletedAt != null).toList()
+      ..sort((a, b) => b.deletedAt!.compareTo(a.deletedAt!));
     _applyFiltersAndSort();
     emit(TasksSuccess());
   }
@@ -116,13 +123,93 @@ class TasksCubit extends Cubit<TasksState> {
     return descending ? b.compareTo(a) : a.compareTo(b);
   }
 
-  Future<void> saveTask(TaskModel task) async {
-    await repository.save(task);
-    if (!isClosed) fetchAllTasks();
+  Future<TaskModel?> toggleTask(TaskModel task) async {
+    if (task.deletedAt != null) return null;
+    final old = task.isCompleted;
+    TaskModel? next;
+    if (!old && task.dueDate != null && task.repeat != TaskRepeatRule.none) {
+      final due = nextOccurrence(task.dueDate!, task.repeat);
+      next = task.copyWith(
+        id: newTaskItemId(),
+        isCompleted: false,
+        dueDate: due,
+        createdAt: repository.now,
+        deletedAt: null,
+        time: DateFormat('h:mm a', 'en_US').format(due),
+        encodedSubtasks: SubtaskItem.encode(
+          task.subtasks
+              .map(
+                (item) => SubtaskItem(id: newTaskItemId(), title: item.title),
+              )
+              .toList(),
+        ),
+      );
+    }
+    task.isCompleted = !old;
+    try {
+      if (next == null) {
+        await repository.save(task);
+      } else {
+        await repository.saveCompletionWithNext(task, next);
+      }
+    } catch (_) {
+      task.isCompleted = old;
+      rethrow;
+    }
+    if (!isClosed) await fetchAllTasks();
+    return next;
   }
 
-  Future<void> deleteTask(TaskModel task) async {
-    await repository.delete(task);
-    if (!isClosed) fetchAllTasks();
+  static DateTime nextOccurrence(DateTime due, TaskRepeatRule repeat) {
+    final monthOffset = repeat == TaskRepeatRule.monthly ? 1 : 0;
+    final first = DateTime(due.year, due.month + monthOffset, 1);
+    final last = DateTime(first.year, first.month + 1, 0).day;
+    final day = repeat == TaskRepeatRule.monthly
+        ? due.day.clamp(1, last)
+        : due.day +
+              (repeat == TaskRepeatRule.daily
+                  ? 1
+                  : repeat == TaskRepeatRule.weekly
+                  ? 7
+                  : 0);
+    final constructor = due.isUtc ? DateTime.utc : DateTime.new;
+    return constructor(
+      first.year,
+      first.month,
+      day,
+      due.hour,
+      due.minute,
+      due.second,
+      due.millisecond,
+      due.microsecond,
+    );
+  }
+
+  Future<void> saveTask(TaskModel task) async {
+    await repository.save(task);
+    if (!isClosed) await fetchAllTasks();
+  }
+
+  Future<void> moveTaskToTrash(TaskModel task) async {
+    await repository.moveToTrash(task);
+    if (!isClosed) await fetchAllTasks();
+  }
+
+  Future<bool> restoreTaskById(String id) async {
+    final restored = await repository.restoreById(id);
+    if (restored && !isClosed) await fetchAllTasks();
+    return restored;
+  }
+
+  Future<void> permanentlyDeleteTask(TaskModel task) async {
+    if (task.isInBox && task.deletedAt != null) {
+      await repository.delete(task);
+      if (!isClosed) await fetchAllTasks();
+    }
+  }
+
+  Future<void> emptyTrash() async {
+    await repository.emptyTrash();
+    if (!isClosed) await fetchAllTasks();
   }
 }
