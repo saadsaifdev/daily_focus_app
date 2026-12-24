@@ -8,10 +8,12 @@ class CustomAppBar extends StatelessWidget {
     required this.title,
     required this.searchIcon,
     required this.onSearchTap,
+    required this.onCalendarTap,
   });
   final String title;
   final IconData searchIcon;
   final VoidCallback onSearchTap;
+  final VoidCallback onCalendarTap;
   @override
   Widget build(BuildContext context) {
     return Row(
@@ -26,6 +28,11 @@ class CustomAppBar extends StatelessWidget {
           ),
         ),
         Spacer(),
+        CustomSearchIcon(
+          icon: Icons.calendar_month_rounded,
+          onTap: onCalendarTap,
+        ),
+        const SizedBox(width: 8),
         CustomSearchIcon(icon: searchIcon, onTap: onSearchTap),
       ],
     );

@@ -5,10 +5,10 @@ import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_bottom_sheet.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/bottom_action_row.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_app_bar.dart';
-import 'package:daily_focus_app/features/tasks/presentation/widgets/edit_task_bottom_sheet.dart';
+import 'package:daily_focus_app/features/tasks/presentation/views/calendar_view.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/dismissible_task_card.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/focus_tasks_header.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/progress_card.dart';
-import 'package:daily_focus_app/features/tasks/presentation/widgets/task_card.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/task_status_control.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -21,7 +21,6 @@ class TasksViewBody extends StatefulWidget {
 }
 
 class _TasksViewBodyState extends State<TasksViewBody> {
-  final Set<TaskModel> _updatingTasks = {};
   final _searchController = TextEditingController();
   bool _searchOpen = false;
 
@@ -125,38 +124,6 @@ class _TasksViewBodyState extends State<TasksViewBody> {
     );
   }
 
-  void _openEditTaskSheet(TaskModel taskToEdit) {
-    showModalBottomSheet(
-      context: context,
-      isScrollControlled: true,
-      backgroundColor: kCardBackgroundColor,
-      builder: (context) => EditTaskBottomSheet(taskToEdit: taskToEdit),
-    );
-  }
-
-  Future<void> _updateTask(TaskModel task, {required bool delete}) async {
-    if (!_updatingTasks.add(task)) return;
-    final tasksCubit = context.read<TasksCubit>();
-    final wasCompleted = task.isCompleted;
-    try {
-      if (delete) {
-        await tasksCubit.deleteTask(task);
-      } else {
-        task.isCompleted = !wasCompleted;
-        await tasksCubit.saveTask(task);
-      }
-    } catch (_) {
-      if (!delete) task.isCompleted = wasCompleted;
-      if (mounted) {
-        ScaffoldMessenger.of(
-          context,
-        ).showSnackBar(const SnackBar(content: Text('Could not update task')));
-      }
-    } finally {
-      _updatingTasks.remove(task);
-    }
-  }
-
   @override
   Widget build(BuildContext context) {
     return SafeArea(
@@ -251,6 +218,11 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                   CustomAppBar(
                     title: "Daily Focus",
                     searchIcon: Icons.search,
+                    onCalendarTap: () => Navigator.of(context).push(
+                      MaterialPageRoute<void>(
+                        builder: (_) => const CalendarView(),
+                      ),
+                    ),
                     onSearchTap: () => setState(() => _searchOpen = true),
                   ),
                 const SizedBox(height: 24),
@@ -302,16 +274,9 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                           itemBuilder: (context, index) {
                             final task = visibleTasks[index];
 
-                            return TaskCard(
-                              subtitle: task.subtitle,
-                              title: task.title,
-                              time: task.time,
-                              isCompleted: task.isCompleted,
-                              priority: task.priority,
-                              category: task.category,
-                              onDelete: () => _updateTask(task, delete: true),
-                              onToggle: () => _updateTask(task, delete: false),
-                              onCardTap: () => _openEditTaskSheet(task),
+                            return DismissibleTaskCard(
+                              key: ValueKey(task.id),
+                              task: task,
                             );
                           },
                         ),

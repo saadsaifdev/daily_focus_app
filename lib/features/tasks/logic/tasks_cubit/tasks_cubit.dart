@@ -121,6 +121,11 @@ class TasksCubit extends Cubit<TasksState> {
     if (!isClosed) fetchAllTasks();
   }
 
+  Future<void> restoreTask(TaskModel task) async {
+    await repository.add(task);
+    if (!isClosed) fetchAllTasks();
+  }
+
   Future<void> deleteTask(TaskModel task) async {
     await repository.delete(task);
     if (!isClosed) fetchAllTasks();

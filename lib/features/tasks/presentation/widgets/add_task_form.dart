@@ -5,6 +5,7 @@ import 'package:daily_focus_app/features/tasks/presentation/widgets/category_car
 import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_text_field.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/primary_button.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/priority_card.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/due_date_selector.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
@@ -20,6 +21,7 @@ class _AddTaskFormState extends State<AddTaskForm> {
   final TextEditingController titleController = TextEditingController();
   final TextEditingController subtitleController = TextEditingController();
 
+  DateTime? dueDate;
   String selectedPriority = 'MEDIUM';
   String selectedCategory = 'WORK';
 
@@ -258,6 +260,11 @@ class _AddTaskFormState extends State<AddTaskForm> {
                     ],
                   ),
                 ),
+                const SizedBox(height: 24),
+                DueDateSelector(
+                  value: dueDate,
+                  onChanged: (value) => setState(() => dueDate = value),
+                ),
                 const SizedBox(height: 30),
                 PrimaryButton(
                   isLoading: state is AddTaskLoading,
@@ -274,7 +281,9 @@ class _AddTaskFormState extends State<AddTaskForm> {
                         time: DateFormat(
                           'h:mm a',
                           'en_US',
-                        ).format(DateTime.now()),
+                        ).format(dueDate ?? DateTime.now()),
+                        dueDate: dueDate,
+                        createdAt: DateTime.now(),
                       );
                       context.read<AddTaskCubit>().addTask(newTask);
                     } else {

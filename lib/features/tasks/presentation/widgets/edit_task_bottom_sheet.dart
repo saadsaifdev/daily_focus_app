@@ -5,7 +5,9 @@ import 'package:daily_focus_app/features/tasks/presentation/widgets/category_car
 import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_text_field.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/primary_button.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/priority_card.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/due_date_selector.dart';
 import 'package:flutter/material.dart';
+import 'package:intl/intl.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class EditTaskBottomSheet extends StatefulWidget {
@@ -23,6 +25,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
   late String selectedPriority;
   late String selectedCategory;
   bool isSaving = false;
+  DateTime? dueDate;
 
   Future<void> _saveTask() async {
     if (isSaving) return;
@@ -39,13 +42,19 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     final oldSubtitle = task.subtitle;
     final oldPriority = task.priority;
     final oldCategory = task.category;
+    final oldDueDate = task.dueDate;
+    final oldTime = task.time;
     final tasksCubit = context.read<TasksCubit>();
     setState(() => isSaving = true);
     task
       ..title = title
       ..subtitle = subtitleController.text.trim()
       ..priority = selectedPriority
-      ..category = selectedCategory;
+      ..category = selectedCategory
+      ..dueDate = dueDate;
+    if (dueDate != null) {
+      task.time = DateFormat('h:mm a', 'en_US').format(dueDate!);
+    }
     try {
       await tasksCubit.saveTask(task);
       if (mounted && ModalRoute.of(context)?.isCurrent == true) {
@@ -56,7 +65,9 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
         ..title = oldTitle
         ..subtitle = oldSubtitle
         ..priority = oldPriority
-        ..category = oldCategory;
+        ..category = oldCategory
+        ..dueDate = oldDueDate
+        ..time = oldTime;
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -76,6 +87,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     );
     selectedPriority = widget.taskToEdit.priority;
     selectedCategory = widget.taskToEdit.category;
+    dueDate = widget.taskToEdit.dueDate;
   }
 
   @override
@@ -287,6 +299,11 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                     ),
                   ],
                 ),
+              ),
+              const SizedBox(height: 24),
+              DueDateSelector(
+                value: dueDate,
+                onChanged: (value) => setState(() => dueDate = value),
               ),
               const SizedBox(height: 30),
 

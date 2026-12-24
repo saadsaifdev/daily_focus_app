@@ -1,4 +1,5 @@
 import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/core/theme/app_theme.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
@@ -28,9 +29,7 @@ class DailyFocusApp extends StatelessWidget {
       create: (context) => TasksCubit(TaskRepository()),
       child: MaterialApp(
         debugShowCheckedModeBanner: false,
-        theme: ThemeData.dark().copyWith(
-          scaffoldBackgroundColor: kBackgroundColor,
-        ),
+        theme: AppTheme.dark,
         home: const TasksView(),
       ),
     );
