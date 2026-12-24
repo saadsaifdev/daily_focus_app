@@ -24,8 +24,13 @@ class SettingsService extends ChangeNotifier {
   }
 
   Future<void> setWeekStartDay(int value) async {
-    if (![DateTime.saturday, DateTime.sunday, DateTime.monday].contains(value))
+    if (![
+      DateTime.saturday,
+      DateTime.sunday,
+      DateTime.monday,
+    ].contains(value)) {
       throw ArgumentError.value(value);
+    }
     await _box?.put('weekStartDay', value);
     _weekStartDay = value;
     notifyListeners();

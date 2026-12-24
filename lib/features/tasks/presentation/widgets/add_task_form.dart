@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_extra_fields.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
@@ -23,6 +24,8 @@ class _AddTaskFormState extends State<AddTaskForm> {
   final TextEditingController subtitleController = TextEditingController();
 
   DateTime? dueDate;
+  TaskRepeatRule repeat = TaskRepeatRule.none;
+  List<SubtaskItem> subtasks = [];
   String selectedPriority = 'MEDIUM';
   String selectedCategory = 'WORK';
 
@@ -54,17 +57,6 @@ class _AddTaskFormState extends State<AddTaskForm> {
             child: Column(
               mainAxisSize: MainAxisSize.min,
               children: [
-                Center(
-                  child: Container(
-                    width: 40,
-                    height: 4,
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.2),
-                      borderRadius: BorderRadius.circular(2),
-                    ),
-                  ),
-                ),
-                const SizedBox(height: 16),
                 Row(
                   children: [
                     Container(
@@ -270,7 +262,18 @@ class _AddTaskFormState extends State<AddTaskForm> {
                 const SizedBox(height: 24),
                 DueDateSelector(
                   value: dueDate,
-                  onChanged: (value) => setState(() => dueDate = value),
+                  onChanged: (value) => setState(() {
+                    dueDate = value;
+                    if (value == null) repeat = TaskRepeatRule.none;
+                  }),
+                ),
+                TaskExtraFields(
+                  dueDate: dueDate,
+                  repeat: repeat,
+                  subtasks: subtasks,
+                  onRepeatChanged: (value) => setState(() => repeat = value),
+                  onSubtasksChanged: (value) =>
+                      setState(() => subtasks = value),
                 ),
                 const SizedBox(height: 30),
                 PrimaryButton(
@@ -290,6 +293,8 @@ class _AddTaskFormState extends State<AddTaskForm> {
                           'en_US',
                         ).format(dueDate ?? DateTime.now()),
                         dueDate: dueDate,
+                        repeatRule: repeat.storedValue,
+                        encodedSubtasks: SubtaskItem.encode(subtasks),
                         createdAt: DateTime.now(),
                       );
                       context.read<AddTaskCubit>().addTask(newTask);

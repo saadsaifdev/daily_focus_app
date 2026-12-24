@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/core/theme/app_theme.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
@@ -61,12 +62,17 @@ class _DismissibleTaskCardState extends State<DismissibleTaskCard> {
     if (updating) return;
     updating = true;
     final task = widget.task;
-    final old = task.isCompleted;
-    task.isCompleted = !old;
+    final messenger = ScaffoldMessenger.of(context);
+    final route = ModalRoute.of(context);
     try {
-      await context.read<TasksCubit>().saveTask(task);
+      final next = await context.read<TasksCubit>().toggleTask(task);
+      if (next != null && route?.isCurrent == true) {
+        showTaskSnackBar(
+          messenger,
+          'Scheduled next "${task.title}" for ${DateFormat('MMM d', 'en_US').format(next.dueDate!)}',
+        );
+      }
     } catch (_) {
-      task.isCompleted = old;
       if (mounted) {
         showTaskSnackBar(
           ScaffoldMessenger.of(context),
@@ -111,6 +117,8 @@ class _DismissibleTaskCardState extends State<DismissibleTaskCard> {
           time: t.time,
           dueDate: t.dueDate,
           deletedAt: t.deletedAt,
+          subtasks: t.subtasks,
+          repeat: t.repeat,
           isCompleted: t.isCompleted,
           priority: t.priority,
           category: t.category,

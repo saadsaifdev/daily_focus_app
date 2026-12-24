@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_app_bar.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
@@ -40,8 +41,9 @@ void main() {
       await tester.runAsync(() async {
         dir = await Directory.systemTemp.createTemp('calendar_test_');
         Hive.init(dir.path);
-        if (!Hive.isAdapterRegistered(0))
+        if (!Hive.isAdapterRegistered(0)) {
           Hive.registerAdapter(TaskModelAdapter());
+        }
         final box = await Hive.openBox<TaskModel>(kTaskBox);
         cubit = TasksCubit(TaskRepository(box: box));
         await cubit.fetchAllTasks();
@@ -149,5 +151,107 @@ void main() {
     expect(find.text('Overdue'), findsNothing);
     await tester.pumpWidget(card(null));
     expect(find.text('10:00 AM'), findsOneWidget);
+  });
+  testWidgets('month alignment and December 2026 to January 2027 navigation', (
+    tester,
+  ) async {
+    late Directory dir;
+    late TasksCubit cubit;
+    await tester.runAsync(() async {
+      dir = await Directory.systemTemp.createTemp('calendar_boundary_');
+      Hive.init(dir.path);
+      if (!Hive.isAdapterRegistered(0)) {
+        Hive.registerAdapter(TaskModelAdapter());
+      }
+      final box = await Hive.openBox<TaskModel>(kTaskBox);
+      cubit = TasksCubit(TaskRepository(box: box));
+      await cubit.fetchAllTasks();
+    });
+    final settings = SettingsService();
+    await settings.setCalendarMonthView(true);
+    await tester.pumpWidget(
+      RepositoryProvider<SettingsHolder>.value(
+        value: SettingsHolder(settings),
+        child: BlocProvider<TasksCubit>.value(
+          value: cubit,
+          child: MaterialApp(
+            home: CalendarView(initialDate: DateTime(2026, 12, 15)),
+          ),
+        ),
+      ),
+    );
+    for (final start in [DateTime.saturday, DateTime.sunday, DateTime.monday]) {
+      await settings.setWeekStartDay(start);
+      await tester.pumpAndSettle();
+      final first = DateTime(2026, 12, 1);
+      final firstCell = first.subtract(
+        Duration(days: (first.weekday - start + 7) % 7),
+      );
+      final gridStart = tester.getTopLeft(find.byKey(ValueKey(firstCell)));
+      final dayOne = tester.getTopLeft(find.byKey(ValueKey(first)));
+      final column = (first.weekday - start + 7) % 7;
+      final second = tester.getTopLeft(
+        find.byKey(ValueKey(firstCell.add(const Duration(days: 1)))),
+      );
+      expect(
+        dayOne.dx,
+        closeTo(gridStart.dx + column * (second.dx - gridStart.dx), .01),
+      );
+    }
+    await tester.tap(find.byTooltip('Next month'));
+    await tester.pumpAndSettle();
+    expect(find.text('January 2027'), findsOneWidget);
+    await tester.tap(find.byTooltip('Previous month'));
+    await tester.pumpAndSettle();
+    expect(find.text('December 2026'), findsOneWidget);
+    await tester.pumpWidget(const SizedBox());
+    await cubit.close();
+    settings.dispose();
+    await tester.runAsync(() async {
+      await Hive.close();
+      await dir.delete(recursive: true);
+    });
+  });
+  testWidgets('home overflow menu fits and opens trash and settings', (
+    tester,
+  ) async {
+    tester.view.physicalSize = const Size(360, 800);
+    tester.view.devicePixelRatio = 1;
+    addTearDown(tester.view.resetPhysicalSize);
+    addTearDown(tester.view.resetDevicePixelRatio);
+    var selected = '';
+    await tester.pumpWidget(
+      MaterialApp(
+        home: Scaffold(
+          body: Padding(
+            padding: const EdgeInsets.symmetric(horizontal: 20),
+            child: CustomAppBar(
+              title: 'Daily Focus',
+              searchIcon: Icons.search,
+              trashedCount: 2,
+              onCalendarTap: () {},
+              onSearchTap: () {},
+              onTrashTap: () => selected = 'trash',
+              onSettingsTap: () => selected = 'settings',
+            ),
+          ),
+        ),
+      ),
+    );
+    expect(find.byTooltip('Calendar'), findsOneWidget);
+    expect(find.byTooltip('Search'), findsOneWidget);
+    expect(find.byTooltip('More options'), findsOneWidget);
+    expect(tester.takeException(), isNull);
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    expect(find.text('Trash (2)'), findsOneWidget);
+    await tester.tap(find.text('Trash (2)'));
+    await tester.pumpAndSettle();
+    expect(selected, 'trash');
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.text('Settings'));
+    await tester.pumpAndSettle();
+    expect(selected, 'settings');
   });
 }

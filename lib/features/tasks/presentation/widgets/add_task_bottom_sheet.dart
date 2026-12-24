@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_sheet_handle.dart';
 import 'package:daily_focus_app/features/tasks/logic/add_task_cubit/add_task_cubit.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_form.dart';
@@ -39,8 +40,17 @@ class AddTaskBottomSheet extends StatelessWidget {
                 Navigator.pop(context, state.task);
               }
             },
-            child: SingleChildScrollView(
-              child: AddTaskForm(initialDueDate: initialDueDate),
+            child: Column(
+              mainAxisSize: MainAxisSize.min,
+              children: [
+                const TaskSheetHandle(),
+                const SizedBox(height: 16),
+                Flexible(
+                  child: SingleChildScrollView(
+                    child: AddTaskForm(initialDueDate: initialDueDate),
+                  ),
+                ),
+              ],
             ),
           ),
         ),

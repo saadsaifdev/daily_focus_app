@@ -47,6 +47,14 @@ class TaskRepository {
 
   Future<void> add(TaskModel task) async => _box.add(task);
   Future<void> save(TaskModel task) => task.save();
+  Future<void> saveCompletionWithNext(TaskModel task, TaskModel next) async {
+    if (!task.isInBox || task.box != _box) {
+      throw StateError("Task is not in this box");
+    }
+    if (_box.containsKey(next.id)) throw StateError("Duplicate task id");
+    await _box.putAll({task.key: task, next.id: next});
+  }
+
   Future<void> delete(TaskModel task) => task.delete();
   Future<void> moveToTrash(TaskModel task, {DateTime? now}) async {
     if (!task.isInBox || task.deletedAt != null) return;

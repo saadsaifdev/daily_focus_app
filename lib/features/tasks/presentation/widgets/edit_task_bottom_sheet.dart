@@ -1,3 +1,5 @@
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_sheet_handle.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/task_extra_fields.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
@@ -26,6 +28,8 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
   late String selectedCategory;
   bool isSaving = false;
   DateTime? dueDate;
+  TaskRepeatRule repeat = TaskRepeatRule.none;
+  List<SubtaskItem> subtasks = [];
 
   Future<void> _saveTask() async {
     if (isSaving) return;
@@ -44,6 +48,8 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     final oldCategory = task.category;
     final oldDueDate = task.dueDate;
     final oldTime = task.time;
+    final oldRepeat = task.repeatRule;
+    final oldSubtasks = task.encodedSubtasks;
     final tasksCubit = context.read<TasksCubit>();
     setState(() => isSaving = true);
     task
@@ -51,7 +57,9 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
       ..subtitle = subtitleController.text.trim()
       ..priority = selectedPriority
       ..category = selectedCategory
-      ..dueDate = dueDate;
+      ..dueDate = dueDate
+      ..repeatRule = repeat.storedValue
+      ..encodedSubtasks = SubtaskItem.encode(subtasks);
     if (dueDate != null) {
       task.time = DateFormat('h:mm a', 'en_US').format(dueDate!);
     }
@@ -67,7 +75,9 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
         ..priority = oldPriority
         ..category = oldCategory
         ..dueDate = oldDueDate
-        ..time = oldTime;
+        ..time = oldTime
+        ..repeatRule = oldRepeat
+        ..encodedSubtasks = oldSubtasks;
       if (mounted) {
         ScaffoldMessenger.of(
           context,
@@ -88,6 +98,8 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     selectedPriority = widget.taskToEdit.priority;
     selectedCategory = widget.taskToEdit.category;
     dueDate = widget.taskToEdit.dueDate;
+    repeat = dueDate == null ? TaskRepeatRule.none : widget.taskToEdit.repeat;
+    subtasks = widget.taskToEdit.subtasks;
   }
 
   @override
@@ -108,213 +120,229 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
           top: 12,
           bottom: MediaQuery.of(context).viewInsets.bottom + 16,
         ),
-        child: SingleChildScrollView(
-          child: Column(
-            mainAxisSize: MainAxisSize.min,
-            children: [
-              Center(
-                child: Container(
-                  width: 40,
-                  height: 4,
-                  decoration: BoxDecoration(
-                    color: Colors.white.withValues(alpha: 0.2),
-                    borderRadius: BorderRadius.circular(2),
-                  ),
-                ),
-              ),
-              const SizedBox(height: 16),
+        child: Column(
+          mainAxisSize: MainAxisSize.min,
+          children: [
+            const TaskSheetHandle(),
+            const SizedBox(height: 16),
+            Flexible(
+              child: SingleChildScrollView(
+                child: Column(
+                  mainAxisSize: MainAxisSize.min,
+                  children: [
+                    Row(
+                      children: [
+                        Container(
+                          width: 8,
+                          height: 8,
+                          decoration: const BoxDecoration(
+                            color: kPrimaryContainer,
+                            shape: BoxShape.circle,
+                          ),
+                        ),
+                        const SizedBox(width: 8),
+                        const Text(
+                          "Edit Focus Task",
+                          style: TextStyle(
+                            color: Colors.white,
+                            fontSize: 18,
+                            fontWeight: FontWeight.bold,
+                          ),
+                        ),
+                        const Spacer(),
+                        Container(
+                          decoration: BoxDecoration(
+                            color: Colors.white.withValues(alpha: 0.08),
+                            shape: BoxShape.circle,
+                          ),
+                          child: IconButton(
+                            onPressed: () => Navigator.pop(context),
+                            icon: const Icon(
+                              Icons.close,
+                              color: kOnSurfaceVariant,
+                              size: 18,
+                            ),
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 25),
 
-              Row(
-                children: [
-                  Container(
-                    width: 8,
-                    height: 8,
-                    decoration: const BoxDecoration(
-                      color: kPrimaryContainer,
-                      shape: BoxShape.circle,
+                    CustomTextField(
+                      controller: titleController,
+                      hintText: "Task Title",
                     ),
-                  ),
-                  const SizedBox(width: 8),
-                  const Text(
-                    "Edit Focus Task",
-                    style: TextStyle(
-                      color: Colors.white,
-                      fontSize: 18,
-                      fontWeight: FontWeight.bold,
+                    const SizedBox(height: 16),
+
+                    CustomTextField(
+                      controller: subtitleController,
+                      hintText: "Task Subtitle / Details",
+                      maxLines: 3,
                     ),
-                  ),
-                  const Spacer(),
-                  Container(
-                    decoration: BoxDecoration(
-                      color: Colors.white.withValues(alpha: 0.08),
-                      shape: BoxShape.circle,
+                    const SizedBox(height: 25),
+
+                    Row(
+                      children: [
+                        const Text(
+                          "PRIORITY",
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          "Required",
+                          style: TextStyle(
+                            color: kPrimaryContainer,
+                            fontSize: 12,
+                            fontWeight: FontWeight.w600,
+                          ),
+                        ),
+                      ],
                     ),
-                    child: IconButton(
-                      onPressed: () => Navigator.pop(context),
-                      icon: const Icon(
-                        Icons.close,
-                        color: kOnSurfaceVariant,
-                        size: 18,
+                    const SizedBox(height: 12),
+                    Row(
+                      children: [
+                        PriorityCard(
+                          label: "HIGH",
+                          dotColor: const Color(0xFFFFB4AB),
+                          selectedColor: const Color(0xFF93000A),
+                          isSelected: selectedPriority == 'HIGH',
+                          onTap: () {
+                            setState(() {
+                              selectedPriority = 'HIGH';
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        PriorityCard(
+                          label: "MEDIUM",
+                          dotColor: const Color(0xFF4EDEA3),
+                          selectedColor: const Color(0xFF00A572),
+                          isSelected: selectedPriority == 'MEDIUM',
+                          onTap: () {
+                            setState(() {
+                              selectedPriority = 'MEDIUM';
+                            });
+                          },
+                        ),
+                        const SizedBox(width: 8),
+                        PriorityCard(
+                          label: "LOW",
+                          dotColor: Colors.grey,
+                          selectedColor: Colors.white.withValues(alpha: 0.15),
+                          isSelected: selectedPriority == 'LOW',
+                          onTap: () {
+                            setState(() {
+                              selectedPriority = 'LOW';
+                            });
+                          },
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 16),
+
+                    Row(
+                      children: [
+                        const Text(
+                          "CATEGORY",
+                          style: TextStyle(
+                            color: Colors.grey,
+                            fontSize: 12,
+                            fontWeight: FontWeight.bold,
+                            letterSpacing: 1.1,
+                          ),
+                        ),
+                        const Spacer(),
+                        Text(
+                          "Single choice",
+                          style: TextStyle(
+                            color: Colors.grey.shade600,
+                            fontSize: 12,
+                          ),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    SingleChildScrollView(
+                      scrollDirection: Axis.horizontal,
+                      child: Row(
+                        children: [
+                          CategoryCard(
+                            onTap: () =>
+                                setState(() => selectedCategory = 'WORK'),
+                            label: "Work",
+                            icon: Icons.computer,
+                            isSelected: selectedCategory == 'WORK',
+                          ),
+                          const SizedBox(width: 8),
+                          CategoryCard(
+                            onTap: () =>
+                                setState(() => selectedCategory = 'PERSONAL'),
+                            label: "Personal",
+                            icon: Icons.person_outline,
+                            isSelected: selectedCategory == 'PERSONAL',
+                          ),
+                          const SizedBox(width: 8),
+                          CategoryCard(
+                            onTap: () =>
+                                setState(() => selectedCategory = 'DESIGN'),
+                            label: "Design",
+                            icon: Icons.palette_outlined,
+                            isSelected: selectedCategory == 'DESIGN',
+                          ),
+                          const SizedBox(width: 8),
+                          CategoryCard(
+                            onTap: () =>
+                                setState(() => selectedCategory = 'HEALTH'),
+                            label: "Health",
+                            icon: Icons.favorite_border,
+                            isSelected: selectedCategory == 'HEALTH',
+                          ),
+                          const SizedBox(width: 8),
+                          CategoryCard(
+                            onTap: () =>
+                                setState(() => selectedCategory = 'READING'),
+                            label: "Reading",
+                            icon: Icons.menu_book_outlined,
+                            isSelected: selectedCategory == 'READING',
+                          ),
+                        ],
                       ),
                     ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 25),
+                    const SizedBox(height: 24),
+                    DueDateSelector(
+                      value: dueDate,
+                      onChanged: (value) => setState(() {
+                        dueDate = value;
+                        if (value == null) repeat = TaskRepeatRule.none;
+                      }),
+                    ),
+                    TaskExtraFields(
+                      dueDate: dueDate,
+                      repeat: repeat,
+                      subtasks: subtasks,
+                      onRepeatChanged: (value) =>
+                          setState(() => repeat = value),
+                      onSubtasksChanged: (value) =>
+                          setState(() => subtasks = value),
+                    ),
+                    const SizedBox(height: 30),
 
-              CustomTextField(
-                controller: titleController,
-                hintText: "Task Title",
-              ),
-              const SizedBox(height: 16),
-
-              CustomTextField(
-                controller: subtitleController,
-                hintText: "Task Subtitle / Details",
-                maxLines: 3,
-              ),
-              const SizedBox(height: 25),
-
-              Row(
-                children: [
-                  const Text(
-                    "PRIORITY",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    "Required",
-                    style: TextStyle(
-                      color: kPrimaryContainer,
-                      fontSize: 12,
-                      fontWeight: FontWeight.w600,
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              Row(
-                children: [
-                  PriorityCard(
-                    label: "HIGH",
-                    dotColor: const Color(0xFFFFB4AB),
-                    selectedColor: const Color(0xFF93000A),
-                    isSelected: selectedPriority == 'HIGH',
-                    onTap: () {
-                      setState(() {
-                        selectedPriority = 'HIGH';
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  PriorityCard(
-                    label: "MEDIUM",
-                    dotColor: const Color(0xFF4EDEA3),
-                    selectedColor: const Color(0xFF00A572),
-                    isSelected: selectedPriority == 'MEDIUM',
-                    onTap: () {
-                      setState(() {
-                        selectedPriority = 'MEDIUM';
-                      });
-                    },
-                  ),
-                  const SizedBox(width: 8),
-                  PriorityCard(
-                    label: "LOW",
-                    dotColor: Colors.grey,
-                    selectedColor: Colors.white.withValues(alpha: 0.15),
-                    isSelected: selectedPriority == 'LOW',
-                    onTap: () {
-                      setState(() {
-                        selectedPriority = 'LOW';
-                      });
-                    },
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-
-              Row(
-                children: [
-                  const Text(
-                    "CATEGORY",
-                    style: TextStyle(
-                      color: Colors.grey,
-                      fontSize: 12,
-                      fontWeight: FontWeight.bold,
-                      letterSpacing: 1.1,
-                    ),
-                  ),
-                  const Spacer(),
-                  Text(
-                    "Single choice",
-                    style: TextStyle(color: Colors.grey.shade600, fontSize: 12),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 12),
-              SingleChildScrollView(
-                scrollDirection: Axis.horizontal,
-                child: Row(
-                  children: [
-                    CategoryCard(
-                      onTap: () => setState(() => selectedCategory = 'WORK'),
-                      label: "Work",
-                      icon: Icons.computer,
-                      isSelected: selectedCategory == 'WORK',
-                    ),
-                    const SizedBox(width: 8),
-                    CategoryCard(
-                      onTap: () =>
-                          setState(() => selectedCategory = 'PERSONAL'),
-                      label: "Personal",
-                      icon: Icons.person_outline,
-                      isSelected: selectedCategory == 'PERSONAL',
-                    ),
-                    const SizedBox(width: 8),
-                    CategoryCard(
-                      onTap: () => setState(() => selectedCategory = 'DESIGN'),
-                      label: "Design",
-                      icon: Icons.palette_outlined,
-                      isSelected: selectedCategory == 'DESIGN',
-                    ),
-                    const SizedBox(width: 8),
-                    CategoryCard(
-                      onTap: () => setState(() => selectedCategory = 'HEALTH'),
-                      label: "Health",
-                      icon: Icons.favorite_border,
-                      isSelected: selectedCategory == 'HEALTH',
-                    ),
-                    const SizedBox(width: 8),
-                    CategoryCard(
-                      onTap: () => setState(() => selectedCategory = 'READING'),
-                      label: "Reading",
-                      icon: Icons.menu_book_outlined,
-                      isSelected: selectedCategory == 'READING',
+                    PrimaryButton(
+                      isLoading: isSaving,
+                      title: "Update Task",
+                      icon: Icons.check,
+                      onTap: _saveTask,
                     ),
                   ],
                 ),
               ),
-              const SizedBox(height: 24),
-              DueDateSelector(
-                value: dueDate,
-                onChanged: (value) => setState(() => dueDate = value),
-              ),
-              const SizedBox(height: 30),
-
-              PrimaryButton(
-                isLoading: isSaving,
-                title: "Update Task",
-                icon: Icons.check,
-                onTap: _saveTask,
-              ),
-            ],
-          ),
+            ),
+          ],
         ),
       ),
     );

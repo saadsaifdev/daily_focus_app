@@ -10,13 +10,20 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class CalendarView extends StatefulWidget {
-  const CalendarView({super.key});
+  const CalendarView({super.key, this.initialDate});
+  final DateTime? initialDate;
   @override
   State<CalendarView> createState() => _CalendarViewState();
 }
 
 class _CalendarViewState extends State<CalendarView> {
-  DateTime selected = DateUtils.dateOnly(DateTime.now());
+  late DateTime selected;
+  @override
+  void initState() {
+    super.initState();
+    selected = DateUtils.dateOnly(widget.initialDate ?? DateTime.now());
+  }
+
   DateTime shift(DateTime d, int days) =>
       DateTime(d.year, d.month, d.day + days);
   bool same(DateTime? a, DateTime b) => a != null && DateUtils.isSameDay(a, b);
@@ -153,6 +160,14 @@ class _CalendarViewState extends State<CalendarView> {
                           Padding(
                             padding: const EdgeInsets.symmetric(horizontal: 4),
                             child: ChoiceChip(
+                              selectedColor: AppTheme.primaryContainer,
+                              backgroundColor: AppTheme.surfaceHigh,
+                              checkmarkColor: AppTheme.onPrimaryContainer,
+                              labelStyle: TextStyle(
+                                color: month == value
+                                    ? AppTheme.onPrimaryContainer
+                                    : AppTheme.onSurfaceVariant,
+                              ),
                               label: Text(value ? 'Month' : 'Week'),
                               selected: month == value,
                               onSelected: (_) =>
@@ -204,6 +219,7 @@ class _CalendarViewState extends State<CalendarView> {
                                 );
                                 return Expanded(
                                   child: InkWell(
+                                    key: ValueKey(date),
                                     onTap: () =>
                                         setState(() => selected = date),
                                     child: Container(

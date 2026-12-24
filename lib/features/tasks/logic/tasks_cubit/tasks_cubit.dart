@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
 import 'package:daily_focus_app/features/tasks/data/repositories/task_repository.dart';
@@ -120,6 +121,68 @@ class TasksCubit extends Cubit<TasksState> {
     if (a == null) return 1;
     if (b == null) return -1;
     return descending ? b.compareTo(a) : a.compareTo(b);
+  }
+
+  Future<TaskModel?> toggleTask(TaskModel task) async {
+    if (task.deletedAt != null) return null;
+    final old = task.isCompleted;
+    TaskModel? next;
+    if (!old && task.dueDate != null && task.repeat != TaskRepeatRule.none) {
+      final due = nextOccurrence(task.dueDate!, task.repeat);
+      next = task.copyWith(
+        id: newTaskItemId(),
+        isCompleted: false,
+        dueDate: due,
+        createdAt: repository.now,
+        deletedAt: null,
+        time: DateFormat('h:mm a', 'en_US').format(due),
+        encodedSubtasks: SubtaskItem.encode(
+          task.subtasks
+              .map(
+                (item) => SubtaskItem(id: newTaskItemId(), title: item.title),
+              )
+              .toList(),
+        ),
+      );
+    }
+    task.isCompleted = !old;
+    try {
+      if (next == null) {
+        await repository.save(task);
+      } else {
+        await repository.saveCompletionWithNext(task, next);
+      }
+    } catch (_) {
+      task.isCompleted = old;
+      rethrow;
+    }
+    if (!isClosed) await fetchAllTasks();
+    return next;
+  }
+
+  static DateTime nextOccurrence(DateTime due, TaskRepeatRule repeat) {
+    final monthOffset = repeat == TaskRepeatRule.monthly ? 1 : 0;
+    final first = DateTime(due.year, due.month + monthOffset, 1);
+    final last = DateTime(first.year, first.month + 1, 0).day;
+    final day = repeat == TaskRepeatRule.monthly
+        ? due.day.clamp(1, last)
+        : due.day +
+              (repeat == TaskRepeatRule.daily
+                  ? 1
+                  : repeat == TaskRepeatRule.weekly
+                  ? 7
+                  : 0);
+    final constructor = due.isUtc ? DateTime.utc : DateTime.new;
+    return constructor(
+      first.year,
+      first.month,
+      day,
+      due.hour,
+      due.minute,
+      due.second,
+      due.millisecond,
+      due.microsecond,
+    );
   }
 
   Future<void> saveTask(TaskModel task) async {

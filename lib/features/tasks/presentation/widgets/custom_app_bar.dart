@@ -1,6 +1,5 @@
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/core/theme/app_theme.dart';
-import 'package:daily_focus_app/features/tasks/presentation/widgets/custom_search_icon.dart';
 import 'package:flutter/material.dart';
 
 class CustomAppBar extends StatelessWidget {
@@ -33,46 +32,59 @@ class CustomAppBar extends StatelessWidget {
           ),
         ),
       ),
-      Tooltip(
-        message: 'Settings',
-        child: CustomSearchIcon(
-          icon: Icons.settings_outlined,
-          onTap: onSettingsTap,
-        ),
+      IconButton(
+        tooltip: 'Calendar',
+        onPressed: onCalendarTap,
+        icon: const Icon(Icons.calendar_month_rounded, color: kPrimaryColor),
       ),
-      const SizedBox(width: 4),
-      Stack(
-        clipBehavior: Clip.none,
-        children: [
-          Tooltip(
-            message: 'Trash',
-            child: CustomSearchIcon(
-              icon: Icons.delete_outline_rounded,
-              onTap: onTrashTap,
+      IconButton(
+        tooltip: 'Search',
+        onPressed: onSearchTap,
+        icon: Icon(searchIcon, color: kPrimaryColor),
+      ),
+      PopupMenuButton<String>(
+        tooltip: 'More options',
+        icon: const Icon(Icons.more_vert, color: kPrimaryColor),
+        color: AppTheme.surfaceContainer,
+        shape: RoundedRectangleBorder(
+          borderRadius: BorderRadius.circular(12),
+          side: BorderSide(
+            color: AppTheme.outlineVariant.withValues(alpha: .4),
+          ),
+        ),
+        onSelected: (value) {
+          if (value == 'trash') {
+            onTrashTap();
+          } else {
+            onSettingsTap();
+          }
+        },
+        itemBuilder: (_) => [
+          PopupMenuItem(
+            value: 'trash',
+            child: Row(
+              children: [
+                const Icon(
+                  Icons.delete_outline_rounded,
+                  color: AppTheme.onSurface,
+                ),
+                const SizedBox(width: 12),
+                Text(trashedCount > 0 ? 'Trash ($trashedCount)' : 'Trash'),
+              ],
             ),
           ),
-          if (trashedCount > 0)
-            Positioned(
-              right: 2,
-              top: 2,
-              child: Container(
-                width: 9,
-                height: 9,
-                decoration: const BoxDecoration(
-                  color: AppTheme.primaryContainer,
-                  shape: BoxShape.circle,
-                ),
-              ),
+          const PopupMenuItem(
+            value: 'settings',
+            child: Row(
+              children: [
+                Icon(Icons.settings_outlined, color: AppTheme.onSurface),
+                SizedBox(width: 12),
+                Text('Settings'),
+              ],
             ),
+          ),
         ],
       ),
-      const SizedBox(width: 4),
-      CustomSearchIcon(
-        icon: Icons.calendar_month_rounded,
-        onTap: onCalendarTap,
-      ),
-      const SizedBox(width: 4),
-      CustomSearchIcon(icon: searchIcon, onTap: onSearchTap),
     ],
   );
 }

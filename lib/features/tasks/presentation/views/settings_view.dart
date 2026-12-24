@@ -31,6 +31,14 @@ class SettingsView extends StatelessWidget {
                     DateTime.monday: 'Mon',
                   }.entries)
                     ChoiceChip(
+                      selectedColor: AppTheme.primaryContainer,
+                      backgroundColor: AppTheme.surfaceHigh,
+                      checkmarkColor: AppTheme.onPrimaryContainer,
+                      labelStyle: TextStyle(
+                        color: settings.weekStartDay == entry.key
+                            ? AppTheme.onPrimaryContainer
+                            : AppTheme.onSurfaceVariant,
+                      ),
                       label: Text(entry.value),
                       selected: settings.weekStartDay == entry.key,
                       onSelected: (_) => settings.setWeekStartDay(entry.key),
@@ -44,6 +52,14 @@ class SettingsView extends StatelessWidget {
                 children: [
                   for (final month in [false, true])
                     ChoiceChip(
+                      selectedColor: AppTheme.primaryContainer,
+                      backgroundColor: AppTheme.surfaceHigh,
+                      checkmarkColor: AppTheme.onPrimaryContainer,
+                      labelStyle: TextStyle(
+                        color: settings.calendarMonthView == month
+                            ? AppTheme.onPrimaryContainer
+                            : AppTheme.onSurfaceVariant,
+                      ),
                       label: Text(month ? 'Month' : 'Week'),
                       selected: settings.calendarMonthView == month,
                       onSelected: (_) => settings.setCalendarMonthView(month),

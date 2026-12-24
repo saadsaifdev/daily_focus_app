@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
@@ -16,9 +17,13 @@ class TaskCard extends StatelessWidget {
     this.dueDate,
     this.now,
     this.deletedAt,
+    this.subtasks = const [],
+    this.repeat = TaskRepeatRule.none,
   });
 
   final DateTime? dueDate, now, deletedAt;
+  final List<SubtaskItem> subtasks;
+  final TaskRepeatRule repeat;
   final String title;
   final String subtitle;
   final String time;
@@ -149,6 +154,13 @@ class TaskCard extends StatelessWidget {
                             ),
                           ),
                         ),
+                      if (subtasks.isNotEmpty)
+                        _metadataChip(
+                          Icons.checklist_rounded,
+                          '${subtasks.where((item) => item.isCompleted).length}/${subtasks.length}',
+                        ),
+                      if (repeat != TaskRepeatRule.none)
+                        _metadataChip(Icons.repeat_rounded, repeat.label),
                       if (priority.isNotEmpty) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -208,6 +220,25 @@ class TaskCard extends StatelessWidget {
       ),
     );
   }
+
+  Widget _metadataChip(IconData icon, String label) => Container(
+    padding: const EdgeInsets.symmetric(horizontal: 6, vertical: 2),
+    decoration: BoxDecoration(
+      color: Colors.white.withValues(alpha: .08),
+      borderRadius: BorderRadius.circular(6),
+    ),
+    child: Row(
+      mainAxisSize: MainAxisSize.min,
+      children: [
+        Icon(icon, size: 12, color: Colors.grey.shade400),
+        const SizedBox(width: 3),
+        Text(
+          label,
+          style: TextStyle(color: Colors.grey.shade400, fontSize: 10),
+        ),
+      ],
+    ),
+  );
 
   Color _getPriorityBgColor(String priority) {
     switch (priority.toUpperCase()) {

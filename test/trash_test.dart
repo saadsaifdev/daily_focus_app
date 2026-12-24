@@ -189,7 +189,9 @@ void main() {
       );
       await tester.pumpWidget(const DailyFocusApp());
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Trash'));
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Trash').last);
       await tester.pumpAndSettle();
       expect(find.text('30 days left'), findsNWidgets(2));
       expect(find.text('1 day left'), findsOneWidget);
@@ -288,7 +290,9 @@ void main() {
       expect(dots, isEmpty);
       await tester.pageBack();
       await tester.pumpAndSettle();
-      await tester.tap(find.byTooltip('Trash'));
+      await tester.tap(find.byTooltip('More options'));
+      await tester.pumpAndSettle();
+      await tester.tap(find.textContaining('Trash').last);
       await tester.pumpAndSettle();
       await tester.runAsync(() async {
         final refreshed = cubit.stream.first;
@@ -313,7 +317,7 @@ void main() {
     await tester.pumpWidget(const DailyFocusApp());
     await tester.pumpAndSettle();
     expect(find.text('Daily Focus'), findsOneWidget);
-    expect(find.byTooltip('Trash'), findsOneWidget);
+    expect(find.byTooltip('More options'), findsOneWidget);
     expect(find.byIcon(Icons.calendar_month_rounded), findsOneWidget);
     expect(find.byIcon(Icons.search), findsOneWidget);
     expect(tester.takeException(), isNull);
@@ -369,7 +373,9 @@ void main() {
     });
     await tester.pumpAndSettle();
     expect(find.text('Moved "Navigation task" to Trash'), findsOneWidget);
-    await tester.tap(find.byTooltip('Trash'));
+    await tester.tap(find.byTooltip('More options'));
+    await tester.pumpAndSettle();
+    await tester.tap(find.textContaining('Trash').last);
     await tester.pumpAndSettle();
     expect(find.text('Moved "Navigation task" to Trash'), findsNothing);
     expect(find.text('Navigation task'), findsOneWidget);
