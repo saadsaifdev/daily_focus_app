@@ -1,6 +1,9 @@
+import 'package:daily_focus_app/core/constants/constants.dart';
+import 'package:daily_focus_app/core/services/settings_service.dart';
 import 'package:daily_focus_app/core/theme/app_theme.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
+import 'package:daily_focus_app/features/tasks/presentation/widgets/add_task_bottom_sheet.dart';
 import 'package:daily_focus_app/features/tasks/presentation/widgets/dismissible_task_card.dart';
 import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
@@ -14,273 +17,307 @@ class CalendarView extends StatefulWidget {
 
 class _CalendarViewState extends State<CalendarView> {
   DateTime selected = DateUtils.dateOnly(DateTime.now());
-  DateTime shift(DateTime date, int days) =>
-      DateTime(date.year, date.month, date.day + days);
-  bool sameDay(DateTime? a, DateTime b) =>
-      a != null && DateUtils.isSameDay(a, b);
+  DateTime shift(DateTime d, int days) =>
+      DateTime(d.year, d.month, d.day + days);
+  bool same(DateTime? a, DateTime b) => a != null && DateUtils.isSameDay(a, b);
+  DateTime monthShift(DateTime d, int n) {
+    final first = DateTime(d.year, d.month + n);
+    return DateTime(
+      first.year,
+      first.month,
+      d.day.clamp(1, DateUtils.getDaysInMonth(first.year, first.month)),
+    );
+  }
+
   @override
-  Widget build(BuildContext context) => Scaffold(
-    appBar: AppBar(
-      backgroundColor: AppTheme.surfaceLow,
-      title: const Text(
-        'Calendar',
-        style: TextStyle(
-          fontSize: 18,
-          fontWeight: FontWeight.w700,
-          color: AppTheme.onSurface,
-        ),
-      ),
-      actions: [
-        Container(
-          width: 36,
-          height: 36,
-          margin: const EdgeInsets.only(right: 20),
-          decoration: BoxDecoration(
-            color: AppTheme.primaryContainer.withValues(alpha: .2),
-            borderRadius: BorderRadius.circular(12),
-          ),
-          child: const Icon(
-            Icons.calendar_month_rounded,
-            color: AppTheme.primary,
-            size: 20,
-          ),
-        ),
-      ],
-    ),
-    body: BlocBuilder<TasksCubit, TasksState>(
-      builder: (context, state) {
-        final tasks = context.read<TasksCubit>().tasks ?? <TaskModel>[];
-        final dayTasks = tasks
-            .where((task) => sameDay(task.dueDate, selected))
-            .toList();
-        final monday = shift(selected, 1 - selected.weekday);
+  Widget build(BuildContext context) {
+    final settings = context.read<SettingsHolder>().settings;
+    return ListenableBuilder(
+      listenable: settings,
+      builder: (context, _) {
+        final month = settings.calendarMonthView;
         final today = DateUtils.dateOnly(DateTime.now());
-        return Padding(
-          padding: const EdgeInsets.fromLTRB(20, 20, 20, 48),
-          child: Column(
-            children: [
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      DateFormat('MMMM yyyy', 'en_US').format(selected),
-                      maxLines: 1,
-                      overflow: TextOverflow.ellipsis,
-                      style: const TextStyle(
-                        fontSize: 24,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.onSurface,
-                      ),
-                    ),
-                  ),
-                  IconButton(
-                    tooltip: 'Previous week',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () =>
-                        setState(() => selected = shift(selected, -7)),
-                    icon: const Icon(Icons.chevron_left_rounded),
-                  ),
-                  IconButton(
-                    tooltip: 'Next week',
-                    visualDensity: VisualDensity.compact,
-                    onPressed: () =>
-                        setState(() => selected = shift(selected, 7)),
-                    icon: const Icon(Icons.chevron_right_rounded),
-                  ),
-                  OutlinedButton(
-                    onPressed: () => setState(() => selected = today),
-                    style: OutlinedButton.styleFrom(
-                      backgroundColor: AppTheme.surfaceContainer,
-                      foregroundColor: AppTheme.primary,
-                      side: BorderSide(
-                        color: AppTheme.outlineVariant.withValues(alpha: .5),
-                      ),
-                      padding: const EdgeInsets.symmetric(
-                        horizontal: 14,
-                        vertical: 6,
-                      ),
-                      minimumSize: Size.zero,
-                      tapTargetSize: MaterialTapTargetSize.shrinkWrap,
-                    ),
-                    child: const Text(
-                      'Today',
-                      style: TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 20),
-              Container(
-                padding: const EdgeInsets.all(8),
-                decoration: BoxDecoration(
-                  color: AppTheme.surfaceLow,
-                  borderRadius: BorderRadius.circular(12),
-                  border: Border.all(
-                    color: AppTheme.outlineVariant.withValues(alpha: .3),
-                  ),
-                ),
-                child: Row(
-                  children: List.generate(7, (index) {
-                    final date = shift(monday, index);
-                    final active = sameDay(date, selected);
-                    final matching = tasks.where(
-                      (t) => sameDay(t.dueDate, date),
-                    );
-                    final pending = matching.any((t) => !t.isCompleted);
-                    final completed = matching.any((t) => t.isCompleted);
-                    return Expanded(
-                      child: Padding(
-                        padding: EdgeInsets.only(right: index == 6 ? 0 : 4),
-                        child: InkWell(
-                          onTap: () => setState(() => selected = date),
-                          borderRadius: BorderRadius.circular(12),
-                          child: Container(
-                            padding: const EdgeInsets.symmetric(vertical: 10),
-                            decoration: BoxDecoration(
-                              color: active
-                                  ? AppTheme.primaryContainer
-                                  : Colors.transparent,
-                              borderRadius: BorderRadius.circular(12),
-                              border: !active && sameDay(date, today)
-                                  ? Border.all(
-                                      color: AppTheme.primary.withValues(
-                                        alpha: .35,
-                                      ),
-                                    )
-                                  : null,
-                            ),
-                            child: Column(
-                              children: [
-                                Text(
-                                  DateFormat('E', 'en_US').format(date),
-                                  style: TextStyle(
-                                    fontSize: 11,
-                                    color: active
-                                        ? AppTheme.onPrimaryContainer
-                                        : AppTheme.onSurfaceVariant,
-                                  ),
-                                ),
-                                const SizedBox(height: 4),
-                                Text(
-                                  date.day.toString(),
-                                  style: TextStyle(
-                                    fontSize: 16,
-                                    fontWeight: active
-                                        ? FontWeight.w700
-                                        : FontWeight.w500,
-                                    color: active
-                                        ? AppTheme.onPrimaryContainer
-                                        : AppTheme.onSurface,
-                                  ),
-                                ),
-                                const SizedBox(height: 6),
-                                SizedBox(
-                                  height: 6,
-                                  child: Row(
-                                    mainAxisAlignment: MainAxisAlignment.center,
-                                    children: [
-                                      if (pending)
-                                        _dot(
-                                          active
-                                              ? AppTheme.onPrimaryContainer
-                                                    .withValues(alpha: .7)
-                                              : AppTheme.primary,
-                                        ),
-                                      if (pending && completed)
-                                        const SizedBox(width: 4),
-                                      if (completed) _dot(AppTheme.secondary),
-                                    ],
-                                  ),
-                                ),
-                              ],
+        return Scaffold(
+          appBar: AppBar(
+            backgroundColor: AppTheme.surfaceLow,
+            title: const Text('Calendar'),
+          ),
+          floatingActionButton: FloatingActionButton(
+            backgroundColor: kPrimaryContainer,
+            foregroundColor: kCardBackgroundColor,
+            shape: const CircleBorder(),
+            onPressed: () {
+              final now = DateTime.now();
+              final nextHour = DateTime(
+                now.year,
+                now.month,
+                now.day,
+                now.hour + 1,
+              );
+              final due = same(selected, now)
+                  ? (same(nextHour, now)
+                        ? nextHour
+                        : DateTime(
+                            now.year,
+                            now.month,
+                            now.day,
+                            23,
+                            59,
+                            59,
+                            999,
+                          ))
+                  : DateTime(selected.year, selected.month, selected.day, 9);
+              showModalBottomSheet<void>(
+                context: context,
+                isScrollControlled: true,
+                backgroundColor: kCardBackgroundColor,
+                builder: (_) => AddTaskBottomSheet(initialDueDate: due),
+              );
+            },
+            child: const Icon(Icons.add, size: 28),
+          ),
+          body: BlocBuilder<TasksCubit, TasksState>(
+            builder: (context, state) {
+              final tasks = (context.read<TasksCubit>().tasks ?? <TaskModel>[])
+                  .where((t) => t.deletedAt == null)
+                  .toList();
+              final dayTasks = tasks
+                  .where((t) => same(t.dueDate, selected))
+                  .toList();
+              final first = month
+                  ? DateTime(selected.year, selected.month)
+                  : selected;
+              final offset = (first.weekday - settings.weekStartDay + 7) % 7;
+              final start = shift(first, -offset);
+              final count = month
+                  ? ((offset +
+                                DateUtils.getDaysInMonth(
+                                  first.year,
+                                  first.month,
+                                ) +
+                                6) ~/
+                            7) *
+                        7
+                  : 7;
+              return Padding(
+                padding: const EdgeInsets.fromLTRB(20, 16, 20, 48),
+                child: Column(
+                  children: [
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            DateFormat('MMMM yyyy', 'en_US').format(selected),
+                            maxLines: 1,
+                            overflow: TextOverflow.ellipsis,
+                            style: const TextStyle(
+                              fontSize: 22,
+                              fontWeight: FontWeight.w600,
                             ),
                           ),
                         ),
-                      ),
-                    );
-                  }),
-                ),
-              ),
-              const SizedBox(height: 32),
-              Row(
-                children: [
-                  Expanded(
-                    child: Text(
-                      'Tasks for ${DateFormat('MMM d', 'en_US').format(selected)}',
-                      style: const TextStyle(
-                        fontSize: 18,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.onSurface,
-                      ),
+                        IconButton(
+                          tooltip: month ? 'Previous month' : 'Previous week',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(
+                            () => selected = month
+                                ? monthShift(selected, -1)
+                                : shift(selected, -7),
+                          ),
+                          icon: const Icon(Icons.chevron_left_rounded),
+                        ),
+                        IconButton(
+                          tooltip: month ? 'Next month' : 'Next week',
+                          visualDensity: VisualDensity.compact,
+                          onPressed: () => setState(
+                            () => selected = month
+                                ? monthShift(selected, 1)
+                                : shift(selected, 7),
+                          ),
+                          icon: const Icon(Icons.chevron_right_rounded),
+                        ),
+                        OutlinedButton(
+                          onPressed: () => setState(() => selected = today),
+                          style: OutlinedButton.styleFrom(
+                            padding: const EdgeInsets.symmetric(horizontal: 12),
+                            minimumSize: Size.zero,
+                          ),
+                          child: const Text('Today'),
+                        ),
+                      ],
                     ),
-                  ),
-                  Container(
-                    padding: const EdgeInsets.symmetric(
-                      horizontal: 10,
-                      vertical: 4,
-                    ),
-                    decoration: BoxDecoration(
-                      color: AppTheme.surfaceContainer,
-                      borderRadius: BorderRadius.circular(30),
-                      border: Border.all(
-                        color: AppTheme.outlineVariant.withValues(alpha: .4),
-                      ),
-                    ),
-                    child: Text(
-                      dayTasks.length.toString() +
-                          (dayTasks.length == 1 ? ' task' : ' tasks'),
-                      style: const TextStyle(
-                        fontSize: 11,
-                        fontWeight: FontWeight.w600,
-                        color: AppTheme.onSurfaceVariant,
-                      ),
-                    ),
-                  ),
-                ],
-              ),
-              const SizedBox(height: 16),
-              Expanded(
-                child: dayTasks.isEmpty
-                    ? const Center(
-                        child: Column(
-                          mainAxisSize: MainAxisSize.min,
-                          children: [
-                            Icon(
-                              Icons.event_available_outlined,
-                              color: AppTheme.outline,
-                              size: 32,
+                    Row(
+                      mainAxisAlignment: MainAxisAlignment.center,
+                      children: [
+                        for (final value in [false, true])
+                          Padding(
+                            padding: const EdgeInsets.symmetric(horizontal: 4),
+                            child: ChoiceChip(
+                              label: Text(value ? 'Month' : 'Week'),
+                              selected: month == value,
+                              onSelected: (_) =>
+                                  settings.setCalendarMonthView(value),
                             ),
-                            SizedBox(height: 8),
-                            Text(
-                              'No tasks for this day',
-                              style: TextStyle(
-                                color: AppTheme.onSurfaceVariant,
+                          ),
+                      ],
+                    ),
+                    Container(
+                      padding: const EdgeInsets.all(8),
+                      decoration: BoxDecoration(
+                        color: AppTheme.surfaceLow,
+                        borderRadius: BorderRadius.circular(12),
+                      ),
+                      child: Column(
+                        children: [
+                          Row(
+                            children: List.generate(
+                              7,
+                              (i) => Expanded(
+                                child: Center(
+                                  child: Text(
+                                    DateFormat(
+                                      'E',
+                                      'en_US',
+                                    ).format(shift(start, i)),
+                                    style: const TextStyle(
+                                      fontSize: 11,
+                                      color: AppTheme.onSurfaceVariant,
+                                    ),
+                                  ),
+                                ),
                               ),
                             ),
-                          ],
-                        ),
-                      )
-                    : ListView.builder(
-                        itemCount: dayTasks.length,
-                        itemBuilder: (_, index) {
-                          final task = dayTasks[index];
-                          return DismissibleTaskCard(
-                            key: ValueKey(task.id),
-                            task: task,
-                          );
-                        },
+                          ),
+                          for (var row = 0; row < count ~/ 7; row++)
+                            Row(
+                              children: List.generate(7, (i) {
+                                final date = shift(start, row * 7 + i);
+                                final active = same(date, selected);
+                                final matching = tasks.where(
+                                  (t) => same(t.dueDate, date),
+                                );
+                                final pending = matching.any(
+                                  (t) => !t.isCompleted,
+                                );
+                                final completed = matching.any(
+                                  (t) => t.isCompleted,
+                                );
+                                return Expanded(
+                                  child: InkWell(
+                                    onTap: () =>
+                                        setState(() => selected = date),
+                                    child: Container(
+                                      height: month ? 45 : 64,
+                                      decoration: BoxDecoration(
+                                        color: active
+                                            ? AppTheme.primaryContainer
+                                            : Colors.transparent,
+                                        borderRadius: BorderRadius.circular(10),
+                                        border: !active && same(date, today)
+                                            ? Border.all(
+                                                color: AppTheme.primary
+                                                    .withValues(alpha: .5),
+                                              )
+                                            : null,
+                                      ),
+                                      child: Column(
+                                        mainAxisAlignment:
+                                            MainAxisAlignment.center,
+                                        children: [
+                                          Text(
+                                            date.day.toString(),
+                                            style: TextStyle(
+                                              color: active
+                                                  ? AppTheme.onPrimaryContainer
+                                                  : month &&
+                                                        date.month !=
+                                                            selected.month
+                                                  ? AppTheme.outline
+                                                  : AppTheme.onSurface,
+                                            ),
+                                          ),
+                                          const SizedBox(height: 4),
+                                          SizedBox(
+                                            height: 6,
+                                            child: Row(
+                                              mainAxisAlignment:
+                                                  MainAxisAlignment.center,
+                                              children: [
+                                                if (pending)
+                                                  dot(
+                                                    active && !month
+                                                        ? AppTheme
+                                                              .onPrimaryContainer
+                                                              .withValues(
+                                                                alpha: .7,
+                                                              )
+                                                        : AppTheme.primary,
+                                                  ),
+                                                if (pending && completed)
+                                                  const SizedBox(width: 4),
+                                                if (completed)
+                                                  dot(AppTheme.secondary),
+                                              ],
+                                            ),
+                                          ),
+                                        ],
+                                      ),
+                                    ),
+                                  ),
+                                );
+                              }),
+                            ),
+                        ],
                       ),
-              ),
-            ],
+                    ),
+                    const SizedBox(height: 20),
+                    Row(
+                      children: [
+                        Expanded(
+                          child: Text(
+                            'Tasks for ${DateFormat('MMM d', 'en_US').format(selected)}',
+                            style: const TextStyle(
+                              fontSize: 18,
+                              fontWeight: FontWeight.w600,
+                            ),
+                          ),
+                        ),
+                        Text(
+                          dayTasks.length.toString() +
+                              (dayTasks.length == 1 ? ' task' : ' tasks'),
+                        ),
+                      ],
+                    ),
+                    const SizedBox(height: 12),
+                    Expanded(
+                      child: dayTasks.isEmpty
+                          ? const Center(
+                              child: Text(
+                                'No tasks for this day',
+                                style: TextStyle(
+                                  color: AppTheme.onSurfaceVariant,
+                                ),
+                              ),
+                            )
+                          : ListView.builder(
+                              itemCount: dayTasks.length,
+                              itemBuilder: (_, i) => DismissibleTaskCard(
+                                key: ValueKey(dayTasks[i].id),
+                                task: dayTasks[i],
+                              ),
+                            ),
+                    ),
+                  ],
+                ),
+              );
+            },
           ),
         );
       },
-    ),
-  );
-  Widget _dot(Color color) => Container(
+    );
+  }
+
+  Widget dot(Color color) => Container(
     width: 6,
     height: 6,
     decoration: BoxDecoration(color: color, shape: BoxShape.circle),

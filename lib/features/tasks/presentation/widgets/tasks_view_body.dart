@@ -1,3 +1,4 @@
+import 'package:daily_focus_app/features/tasks/presentation/views/settings_view.dart';
 import 'package:daily_focus_app/core/constants/constants.dart';
 import 'package:daily_focus_app/features/tasks/logic/tasks_cubit/tasks_cubit.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
@@ -208,6 +209,14 @@ class _TasksViewBodyState extends State<TasksViewBody> {
                   CustomAppBar(
                     title: "Daily Focus",
                     trashedCount: cubit.trashedCount,
+                    onSettingsTap: () {
+                      ScaffoldMessenger.of(context).clearSnackBars();
+                      Navigator.of(context).push(
+                        MaterialPageRoute<void>(
+                          builder: (_) => const SettingsView(),
+                        ),
+                      );
+                    },
                     onTrashTap: () {
                       ScaffoldMessenger.of(context).clearSnackBars();
                       Navigator.of(context).push(

@@ -11,11 +11,12 @@ class CustomAppBar extends StatelessWidget {
     required this.onSearchTap,
     required this.onCalendarTap,
     required this.onTrashTap,
+    required this.onSettingsTap,
     required this.trashedCount,
   });
   final String title;
   final IconData searchIcon;
-  final VoidCallback onSearchTap, onCalendarTap, onTrashTap;
+  final VoidCallback onSearchTap, onCalendarTap, onTrashTap, onSettingsTap;
   final int trashedCount;
   @override
   Widget build(BuildContext context) => Row(
@@ -32,6 +33,14 @@ class CustomAppBar extends StatelessWidget {
           ),
         ),
       ),
+      Tooltip(
+        message: 'Settings',
+        child: CustomSearchIcon(
+          icon: Icons.settings_outlined,
+          onTap: onSettingsTap,
+        ),
+      ),
+      const SizedBox(width: 4),
       Stack(
         clipBehavior: Clip.none,
         children: [
@@ -57,12 +66,12 @@ class CustomAppBar extends StatelessWidget {
             ),
         ],
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: 4),
       CustomSearchIcon(
         icon: Icons.calendar_month_rounded,
         onTap: onCalendarTap,
       ),
-      const SizedBox(width: 6),
+      const SizedBox(width: 4),
       CustomSearchIcon(icon: searchIcon, onTap: onSearchTap),
     ],
   );

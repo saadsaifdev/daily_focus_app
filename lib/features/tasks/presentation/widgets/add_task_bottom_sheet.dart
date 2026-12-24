@@ -5,7 +5,8 @@ import 'package:flutter/material.dart';
 import 'package:flutter_bloc/flutter_bloc.dart';
 
 class AddTaskBottomSheet extends StatelessWidget {
-  const AddTaskBottomSheet({super.key});
+  const AddTaskBottomSheet({super.key, this.initialDueDate});
+  final DateTime? initialDueDate;
 
   @override
   Widget build(BuildContext context) {
@@ -38,7 +39,9 @@ class AddTaskBottomSheet extends StatelessWidget {
                 Navigator.pop(context, state.task);
               }
             },
-            child: const SingleChildScrollView(child: AddTaskForm()),
+            child: SingleChildScrollView(
+              child: AddTaskForm(initialDueDate: initialDueDate),
+            ),
           ),
         ),
       ),

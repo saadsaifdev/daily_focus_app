@@ -109,6 +109,8 @@ class _DismissibleTaskCardState extends State<DismissibleTaskCard> {
           title: t.title,
           subtitle: t.subtitle,
           time: t.time,
+          dueDate: t.dueDate,
+          deletedAt: t.deletedAt,
           isCompleted: t.isCompleted,
           priority: t.priority,
           category: t.category,

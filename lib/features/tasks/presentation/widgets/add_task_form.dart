@@ -11,7 +11,8 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 import 'package:intl/intl.dart';
 
 class AddTaskForm extends StatefulWidget {
-  const AddTaskForm({super.key});
+  const AddTaskForm({super.key, this.initialDueDate});
+  final DateTime? initialDueDate;
 
   @override
   State<AddTaskForm> createState() => _AddTaskFormState();
@@ -27,6 +28,12 @@ class _AddTaskFormState extends State<AddTaskForm> {
 
   final GlobalKey<FormState> formKey = GlobalKey();
   AutovalidateMode autovalidateMode = AutovalidateMode.disabled;
+
+  @override
+  void initState() {
+    super.initState();
+    dueDate = widget.initialDueDate;
+  }
 
   @override
   void dispose() {

@@ -1,3 +1,4 @@
+import 'package:intl/intl.dart';
 import 'package:flutter/material.dart';
 
 class TaskCard extends StatelessWidget {
@@ -12,8 +13,12 @@ class TaskCard extends StatelessWidget {
     required this.onDelete,
     required this.onToggle,
     required this.onCardTap,
+    this.dueDate,
+    this.now,
+    this.deletedAt,
   });
 
+  final DateTime? dueDate, now, deletedAt;
   final String title;
   final String subtitle;
   final String time;
@@ -26,6 +31,26 @@ class TaskCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    final current = now ?? DateTime.now();
+    final overdue =
+        dueDate != null &&
+        deletedAt == null &&
+        !isCompleted &&
+        dueDate!.isBefore(current);
+    String dateLabel = "";
+    if (dueDate != null) {
+      final date = DateUtils.dateOnly(dueDate!);
+      final today = DateUtils.dateOnly(current);
+      dateLabel = date == today
+          ? "Today"
+          : date == DateTime(today.year, today.month, today.day + 1)
+          ? "Tomorrow"
+          : DateFormat(
+              dueDate!.year == current.year ? "MMM d" : "MMM d, y",
+              "en_US",
+            ).format(dueDate!);
+    }
+    final timeColor = overdue ? const Color(0xFFFFB4AB) : Colors.grey.shade500;
     return Container(
       margin: const EdgeInsets.only(bottom: 12),
       padding: const EdgeInsets.all(16),
@@ -94,22 +119,36 @@ class TaskCard extends StatelessWidget {
                     ),
                   ],
                   const SizedBox(height: 6),
-                  Row(
+                  Wrap(
+                    spacing: 6,
+                    runSpacing: 4,
+                    crossAxisAlignment: WrapCrossAlignment.center,
                     children: [
-                      Icon(
-                        Icons.access_time,
-                        size: 13,
-                        color: Colors.grey.shade500,
-                      ),
-                      const SizedBox(width: 4),
+                      Icon(Icons.access_time, size: 13, color: timeColor),
                       Text(
-                        time,
-                        style: TextStyle(
-                          color: Colors.grey.shade500,
-                          fontSize: 12,
-                        ),
+                        dueDate == null ? time : "$dateLabel · $time",
+                        style: TextStyle(color: timeColor, fontSize: 12),
                       ),
-                      const SizedBox(width: 10),
+                      if (overdue)
+                        Container(
+                          padding: const EdgeInsets.symmetric(
+                            horizontal: 6,
+                            vertical: 2,
+                          ),
+                          decoration: BoxDecoration(
+                            color: const Color(
+                              0xFF93000A,
+                            ).withValues(alpha: .4),
+                            borderRadius: BorderRadius.circular(6),
+                          ),
+                          child: const Text(
+                            "Overdue",
+                            style: TextStyle(
+                              color: Color(0xFFFFB4AB),
+                              fontSize: 10,
+                            ),
+                          ),
+                        ),
                       if (priority.isNotEmpty) ...[
                         Container(
                           padding: const EdgeInsets.symmetric(
@@ -129,7 +168,6 @@ class TaskCard extends StatelessWidget {
                             ),
                           ),
                         ),
-                        const SizedBox(width: 6),
                       ],
                       Container(
                         padding: const EdgeInsets.symmetric(
