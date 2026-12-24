@@ -6,6 +6,23 @@ class SettingsService extends ChangeNotifier {
   final Box<dynamic>? _box;
   int _weekStartDay = DateTime.monday;
   bool _monthView = false;
+  static const notificationsEnabledKey = 'notificationsEnabled';
+  bool _notificationsEnabled = true;
+
+  bool get notificationsEnabled {
+    final value = _box?.get(
+      notificationsEnabledKey,
+      defaultValue: _notificationsEnabled,
+    );
+    return value is bool ? value : _notificationsEnabled;
+  }
+
+  Future<void> setNotificationsEnabled(bool value) async {
+    await _box?.put(notificationsEnabledKey, value);
+    _notificationsEnabled = value;
+    notifyListeners();
+  }
+
   int get weekStartDay {
     final value = _box?.get('weekStartDay', defaultValue: _weekStartDay);
     return value is int &&
