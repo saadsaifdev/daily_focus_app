@@ -105,7 +105,10 @@ class LocalNotificationService implements NotificationService {
           }
         },
       );
-      _initialized = result == true;
+      // On iOS, false can mean no permissions were requested during initialization,
+      // not that plugin initialization failed.
+      _initialized =
+          defaultTargetPlatform == TargetPlatform.iOS || result == true;
       if (_initialized) {
         try {
           final launch = await _plugin.getNotificationAppLaunchDetails();
@@ -116,11 +119,11 @@ class LocalNotificationService implements NotificationService {
             onNotificationTap?.call(payload);
           }
         } on MissingPluginException {
-          /* No launch details available. */
+          // Launch details are unavailable.
         } on PlatformException {
-          /* No launch details available. */
+          // Launch details are unavailable.
         } on UnimplementedError {
-          /* No launch details available. */
+          // Launch details are unavailable.
         }
       }
     } on MissingPluginException {
@@ -147,9 +150,9 @@ class LocalNotificationService implements NotificationService {
         try {
           await android.canScheduleExactNotifications();
         } on PlatformException {
-          /* Use inexact scheduling. */
+          // Use inexact scheduling.
         } on MissingPluginException {
-          /* Use inexact scheduling. */
+          // Use inexact scheduling.
         }
         return granted;
       }
@@ -157,12 +160,12 @@ class LocalNotificationService implements NotificationService {
           .resolvePlatformSpecificImplementation<
             IOSFlutterLocalNotificationsPlugin
           >();
-      return await ios?.requestPermissions(
-            alert: true,
-            badge: true,
-            sound: true,
-          ) ??
-          false;
+      final result = await ios?.requestPermissions(
+        alert: true,
+        badge: true,
+        sound: true,
+      );
+      return result ?? false;
     } on MissingPluginException {
       return false;
     } on PlatformException {
