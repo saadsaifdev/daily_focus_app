@@ -105,6 +105,11 @@ class TaskModel extends HiveObject {
   @HiveField(11)
   String? repeatRule;
 
+  @HiveField(12)
+  bool? reminderEnabled;
+
+  bool get isReminderEnabled => reminderEnabled ?? false;
+
   List<SubtaskItem> get subtasks => SubtaskItem.decode(encodedSubtasks);
   TaskRepeatRule get repeat => TaskRepeatRule.parse(repeatRule);
 
@@ -121,6 +126,7 @@ class TaskModel extends HiveObject {
     this.deletedAt,
     this.encodedSubtasks,
     this.repeatRule,
+    this.reminderEnabled,
   });
 
   TaskModel copyWith({
@@ -136,6 +142,7 @@ class TaskModel extends HiveObject {
     Object? deletedAt = _unset,
     Object? encodedSubtasks = _unset,
     Object? repeatRule = _unset,
+    Object? reminderEnabled = _unset,
   }) => TaskModel(
     id: id ?? this.id,
     title: title ?? this.title,
@@ -157,5 +164,8 @@ class TaskModel extends HiveObject {
     repeatRule: identical(repeatRule, _unset)
         ? this.repeatRule
         : repeatRule as String?,
+    reminderEnabled: identical(reminderEnabled, _unset)
+        ? this.reminderEnabled
+        : reminderEnabled as bool?,
   );
 }

@@ -29,13 +29,14 @@ class TaskModelAdapter extends TypeAdapter<TaskModel> {
       deletedAt: fields[9] as DateTime?,
       encodedSubtasks: (fields[10] as List?)?.cast<String>(),
       repeatRule: fields[11] as String?,
+      reminderEnabled: fields[12] as bool?,
     );
   }
 
   @override
   void write(BinaryWriter writer, TaskModel obj) {
     writer
-      ..writeByte(12)
+      ..writeByte(13)
       ..writeByte(0)
       ..write(obj.id)
       ..writeByte(1)
@@ -59,7 +60,9 @@ class TaskModelAdapter extends TypeAdapter<TaskModel> {
       ..writeByte(10)
       ..write(obj.encodedSubtasks)
       ..writeByte(11)
-      ..write(obj.repeatRule);
+      ..write(obj.repeatRule)
+      ..writeByte(12)
+      ..write(obj.reminderEnabled);
   }
 
   @override

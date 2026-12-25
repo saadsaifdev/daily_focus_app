@@ -1,3 +1,5 @@
+import 'package:daily_focus_app/core/services/notification_service.dart';
+import 'package:daily_focus_app/core/services/settings_service.dart';
 import 'package:intl/intl.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_model.dart';
 import 'package:daily_focus_app/features/tasks/data/models/task_options.dart';
@@ -8,7 +10,39 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 part 'tasks_state.dart';
 
 class TasksCubit extends Cubit<TasksState> {
-  TasksCubit(this.repository) : super(TasksInitial());
+  TasksCubit(
+    this.repository, {
+    NotificationService? notifications,
+    SettingsService? settings,
+  }) : notifications = notifications ?? const NoopNotificationService(),
+       settings = settings ?? SettingsService(),
+       super(TasksInitial());
+  final NotificationService notifications;
+  final SettingsService settings;
+
+  Future<void> syncReminder(TaskModel task) async {
+    try {
+      if (settings.notificationsEnabled &&
+          reminderTimeForTask(task, now: repository.now) != null) {
+        await notifications.scheduleTaskReminder(task);
+      } else {
+        await notifications.cancelTaskReminder(task.id);
+      }
+    } catch (error) {
+      debugPrint("Reminder synchronization failed: $error");
+    }
+  }
+
+  Future<void> reconcileReminders() async {
+    try {
+      await notifications.rescheduleActiveTasks(
+        repository.getAll(),
+        notificationsEnabled: settings.notificationsEnabled,
+      );
+    } catch (error) {
+      debugPrint("Reminder reconciliation failed: $error");
+    }
+  }
 
   final TaskRepository repository;
 
@@ -28,7 +62,16 @@ class TasksCubit extends Cubit<TasksState> {
       searchQuery.trim().isNotEmpty || statusFilter != TaskStatusFilter.all;
 
   Future<void> fetchAllTasks() async {
+    final before = repository.getAll();
     final all = await repository.load();
+    final ids = all.map((task) => task.id).toSet();
+    for (final task in before.where((task) => !ids.contains(task.id))) {
+      try {
+        await notifications.cancelTaskReminder(task.id);
+      } catch (error) {
+        debugPrint("Reminder cancellation failed: $error");
+      }
+    }
     if (isClosed) return;
     tasks = all.where((task) => task.deletedAt == null).toList();
     trashedTasks = all.where((task) => task.deletedAt != null).toList()
@@ -156,6 +199,8 @@ class TasksCubit extends Cubit<TasksState> {
       task.isCompleted = old;
       rethrow;
     }
+    await syncReminder(task);
+    if (next != null) await syncReminder(next);
     if (!isClosed) await fetchAllTasks();
     return next;
   }
@@ -187,29 +232,46 @@ class TasksCubit extends Cubit<TasksState> {
 
   Future<void> saveTask(TaskModel task) async {
     await repository.save(task);
+    await syncReminder(task);
     if (!isClosed) await fetchAllTasks();
   }
 
   Future<void> moveTaskToTrash(TaskModel task) async {
     await repository.moveToTrash(task);
+    await syncReminder(task);
     if (!isClosed) await fetchAllTasks();
   }
 
   Future<bool> restoreTaskById(String id) async {
     final restored = await repository.restoreById(id);
-    if (restored && !isClosed) await fetchAllTasks();
+    if (restored) {
+      final task = repository
+          .getAll()
+          .where((task) => task.id == id && task.deletedAt == null)
+          .firstOrNull;
+      if (task != null) await syncReminder(task);
+      if (!isClosed) await fetchAllTasks();
+    }
     return restored;
   }
 
   Future<void> permanentlyDeleteTask(TaskModel task) async {
     if (task.isInBox && task.deletedAt != null) {
       await repository.delete(task);
+      await syncReminder(task);
       if (!isClosed) await fetchAllTasks();
     }
   }
 
   Future<void> emptyTrash() async {
+    final trashed = repository
+        .getAll()
+        .where((task) => task.deletedAt != null)
+        .toList();
     await repository.emptyTrash();
+    for (final task in trashed) {
+      await syncReminder(task);
+    }
     if (!isClosed) await fetchAllTasks();
   }
 }

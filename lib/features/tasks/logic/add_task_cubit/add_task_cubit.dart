@@ -6,9 +6,13 @@ import 'package:flutter_bloc/flutter_bloc.dart';
 part 'add_task_state.dart';
 
 class AddTaskCubit extends Cubit<AddTaskState> {
-  AddTaskCubit({required this.repository, required this.onTaskAdded})
-    : super(AddTaskInitial());
+  AddTaskCubit({
+    required this.repository,
+    required this.onTaskAdded,
+    this.onTaskPersisted,
+  }) : super(AddTaskInitial());
 
+  final Future<void> Function(TaskModel)? onTaskPersisted;
   final TaskRepository repository;
   final Future<void> Function() onTaskAdded;
 
@@ -18,6 +22,7 @@ class AddTaskCubit extends Cubit<AddTaskState> {
     emit(AddTaskLoading());
     try {
       await repository.add(task);
+      await onTaskPersisted?.call(task);
       await onTaskAdded();
       if (!isClosed) emit(AddTaskSuccess(task));
     } catch (e) {

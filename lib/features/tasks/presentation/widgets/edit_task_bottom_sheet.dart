@@ -28,6 +28,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
   late String selectedCategory;
   bool isSaving = false;
   DateTime? dueDate;
+  bool reminderEnabled = false;
   TaskRepeatRule repeat = TaskRepeatRule.none;
   List<SubtaskItem> subtasks = [];
 
@@ -48,6 +49,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     final oldCategory = task.category;
     final oldDueDate = task.dueDate;
     final oldTime = task.time;
+    final oldReminder = task.reminderEnabled;
     final oldRepeat = task.repeatRule;
     final oldSubtasks = task.encodedSubtasks;
     final tasksCubit = context.read<TasksCubit>();
@@ -58,6 +60,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
       ..priority = selectedPriority
       ..category = selectedCategory
       ..dueDate = dueDate
+      ..reminderEnabled = reminderEnabled
       ..repeatRule = repeat.storedValue
       ..encodedSubtasks = SubtaskItem.encode(subtasks);
     if (dueDate != null) {
@@ -75,6 +78,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
         ..priority = oldPriority
         ..category = oldCategory
         ..dueDate = oldDueDate
+        ..reminderEnabled = oldReminder
         ..time = oldTime
         ..repeatRule = oldRepeat
         ..encodedSubtasks = oldSubtasks;
@@ -98,6 +102,7 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
     selectedPriority = widget.taskToEdit.priority;
     selectedCategory = widget.taskToEdit.category;
     dueDate = widget.taskToEdit.dueDate;
+    reminderEnabled = dueDate != null && widget.taskToEdit.isReminderEnabled;
     repeat = dueDate == null ? TaskRepeatRule.none : widget.taskToEdit.repeat;
     subtasks = widget.taskToEdit.subtasks;
   }
@@ -318,11 +323,21 @@ class _EditTaskBottomSheetState extends State<EditTaskBottomSheet> {
                       value: dueDate,
                       onChanged: (value) => setState(() {
                         dueDate = value;
-                        if (value == null) repeat = TaskRepeatRule.none;
+                        if (value == null) {
+                          repeat = TaskRepeatRule.none;
+                          reminderEnabled = false;
+                        }
                       }),
                     ),
                     TaskExtraFields(
                       dueDate: dueDate,
+                      reminderEnabled: reminderEnabled,
+                      onReminderChanged: (value) =>
+                          setState(() => reminderEnabled = value),
+                      requestReminderPermission: context
+                          .read<TasksCubit>()
+                          .notifications
+                          .requestPermissions,
                       repeat: repeat,
                       subtasks: subtasks,
                       onRepeatChanged: (value) =>
